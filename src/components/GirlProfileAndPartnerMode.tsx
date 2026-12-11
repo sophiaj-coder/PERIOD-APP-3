@@ -4,7 +4,6 @@ import {
   Check,
   Copy,
   Download,
-  HeartHandshake,
   KeyRound,
   LogOut,
   PauseCircle,
@@ -296,30 +295,30 @@ export function GirlProfileAndPartnerMode({
   return (
     <div className="space-y-6 pb-8">
       <div>
-        <h1 className="font-display text-3xl font-semibold text-[#2E262B]">
+        <h1 className="font-display text-3xl font-semibold text-[#F7EEF2]">
           Profile, Partner Mode &amp; Privacy
         </h1>
-        <p className="mt-1 text-sm text-[#6E5F67]">
+        <p className="mt-1 text-sm text-[#CBBAC3]">
           Manage partner invitations, granular sharing permissions, reminders, and your account.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded-xl border border-rose-500/30 bg-rose-950/50 px-4 py-3 text-sm text-rose-200">
           {error}
         </div>
       )}
       {statusMsg && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/50 px-4 py-3 text-sm text-emerald-200">
           {statusMsg}
         </div>
       )}
 
       {/* PARTNER MODE CARD */}
-      <div className="rounded-[24px] border border-[#EFE1E6] bg-white p-6 md:p-8 space-y-6">
+      <div className="rounded-[24px] border border-[#352936] bg-[#201922] p-6 md:p-8 space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl overflow-hidden border border-[#EFE1E6] shrink-0">
+            <div className="w-12 h-12 rounded-2xl overflow-hidden border border-[#3B2E3D] shrink-0">
               <CatArtwork
                 src={PARTNER_LOVE_CAT_IMAGE}
                 alt="Partner Mode kittens"
@@ -327,10 +326,10 @@ export function GirlProfileAndPartnerMode({
               />
             </div>
             <div>
-              <h2 className="font-display text-2xl font-semibold text-[#2E262B]">
+              <h2 className="font-display text-2xl font-semibold text-[#F7EEF2]">
                 Partner Mode
               </h2>
-              <p className="text-sm text-[#6E5F67]">
+              <p className="text-sm text-[#CBBAC3]">
                 Invite your partner with a single-use code and control every detail shared.
               </p>
             </div>
@@ -349,14 +348,13 @@ export function GirlProfileAndPartnerMode({
           )}
         </div>
 
-        {/* Active Invite Code */}
         {partnerStatus?.activeInvite && !partnerStatus.activeRelationship && (
-          <div className="p-4 rounded-2xl bg-[#FFF7FA] border border-[#F2D5DF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-4 rounded-2xl bg-[#2A1E29] border border-[#4D3247] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold text-[#7A6A72]">
+              <p className="text-xs font-semibold text-[#CBBAC3]">
                 Single-use invitation code (expires in 48 hours)
               </p>
-              <p className="mt-1 font-mono text-xl font-bold tracking-wider text-[#2E262B]">
+              <p className="mt-1 font-mono text-xl font-bold tracking-wider text-[#F7B8CC]">
                 {partnerStatus.activeInvite.code}
               </p>
             </div>
@@ -367,30 +365,29 @@ export function GirlProfileAndPartnerMode({
                 setCopiedCode(true);
                 setTimeout(() => setCopiedCode(false), 2000);
               }}
-              className="min-h-[42px] px-4 rounded-xl bg-white border border-[#E6D9DE] text-sm font-semibold text-[#2E262B] flex items-center gap-2 self-start sm:self-auto"
+              className="min-h-[42px] px-4 rounded-xl bg-[#201922] border border-[#3B2E3D] text-sm font-semibold text-[#F7EEF2] flex items-center gap-2 self-start sm:self-auto"
             >
-              {copiedCode ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+              {copiedCode ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
               {copiedCode ? 'Copied' : 'Copy code'}
             </button>
           </div>
         )}
 
-        {/* Pending Partner Approval Requests */}
         {partnerStatus?.pendingRequests && partnerStatus.pendingRequests.length > 0 && (
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-[#2E262B]">
+            <h3 className="text-sm font-semibold text-[#F7EEF2]">
               Pending Connection Requests
             </h3>
             {partnerStatus.pendingRequests.map((req) => (
               <div
                 key={req.id}
-                className="p-4 rounded-2xl bg-[#F4F8FD] border border-[#D4E4F4] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="p-4 rounded-2xl bg-[#1A2431] border border-[#2D3D52] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div>
-                  <p className="text-sm font-semibold text-[#2E262B]">
+                  <p className="text-sm font-semibold text-[#EEF4FA]">
                     {req.partnerName} ({req.partnerEmail})
                   </p>
-                  <p className="text-xs text-[#6E5F67]">
+                  <p className="text-xs text-[#B5C4D4]">
                     Redeemed your invitation code and wants to connect.
                   </p>
                 </div>
@@ -408,7 +405,7 @@ export function GirlProfileAndPartnerMode({
                     type="button"
                     disabled={busy}
                     onClick={() => handleRespond(req.id, 'reject')}
-                    className="min-h-[40px] px-4 rounded-xl border border-[#E6D9DE] bg-white text-xs font-semibold text-[#5D4E56] flex items-center gap-1.5"
+                    className="min-h-[40px] px-4 rounded-xl border border-[#3B2E3D] bg-[#201922] text-xs font-semibold text-[#CBBAC3] flex items-center gap-1.5"
                   >
                     <UserX className="w-4 h-4" />
                     Decline
@@ -419,15 +416,14 @@ export function GirlProfileAndPartnerMode({
           </div>
         )}
 
-        {/* Connected Partner + Granular Sharing Permissions */}
         {partnerStatus?.activeRelationship && perms && (
-          <div className="space-y-6 pt-2 border-t border-[#F4EAEE]">
+          <div className="space-y-6 pt-2 border-t border-[#322634]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <p className="text-xs text-[#7A6A72]">Connected partner</p>
-                <p className="text-base font-semibold text-[#2E262B]">
+                <p className="text-xs text-[#A894A0]">Connected partner</p>
+                <p className="text-base font-semibold text-[#F7EEF2]">
                   {partnerStatus.activeRelationship.partner?.displayName} ·{' '}
-                  <span className="font-normal text-[#6E5F67]">
+                  <span className="font-normal text-[#CBBAC3]">
                     {partnerStatus.activeRelationship.partner?.email}
                   </span>
                 </p>
@@ -440,8 +436,8 @@ export function GirlProfileAndPartnerMode({
                   }
                   className={`min-h-[40px] px-4 rounded-xl border text-xs font-semibold flex items-center gap-1.5 ${
                     perms.sharingPaused
-                      ? 'border-amber-300 bg-amber-50 text-amber-900'
-                      : 'border-[#E6D9DE] bg-white text-[#2E262B]'
+                      ? 'border-amber-400/50 bg-amber-950/50 text-amber-200'
+                      : 'border-[#3B2E3D] bg-[#19131B] text-[#F7EEF2]'
                   }`}
                 >
                   <PauseCircle className="w-4 h-4" />
@@ -451,14 +447,13 @@ export function GirlProfileAndPartnerMode({
                   type="button"
                   disabled={busy}
                   onClick={handleDisconnectPartner}
-                  className="min-h-[40px] px-4 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-700"
+                  className="min-h-[40px] px-4 rounded-xl border border-rose-500/30 bg-rose-950/40 hover:bg-rose-950/70 text-xs font-semibold text-rose-200"
                 >
                   Disconnect partner
                 </button>
               </div>
             </div>
 
-            {/* Granular Toggles */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {[
                 { key: 'shareCyclePhase', label: 'Share current cycle phase' },
@@ -474,27 +469,26 @@ export function GirlProfileAndPartnerMode({
                 return (
                   <label
                     key={item.key}
-                    className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#EDE1E6] bg-[#FFFDFB] cursor-pointer"
+                    className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#352936] bg-[#19131B] cursor-pointer"
                   >
-                    <span className="text-xs font-medium text-[#2E262B]">{item.label}</span>
+                    <span className="text-xs font-medium text-[#F7EEF2]">{item.label}</span>
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={(e) =>
                         updatePermissions({ [item.key]: e.target.checked })
                       }
-                      className="w-4 h-4 accent-[#D96885]"
+                      className="w-4 h-4 accent-[#F7B8CC]"
                     />
                   </label>
                 );
               })}
             </div>
 
-            {/* Symptom Share Mode */}
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-[#D96885]" />
-                <span className="text-sm font-semibold text-[#2E262B]">
+                <Shield className="w-4 h-4 text-[#F7B8CC]" />
+                <span className="text-sm font-semibold text-[#F7EEF2]">
                   Symptom Sharing Level
                 </span>
               </div>
@@ -516,8 +510,8 @@ export function GirlProfileAndPartnerMode({
                     }
                     className={`min-h-[40px] px-3.5 rounded-xl border text-xs font-semibold ${
                       perms.symptomShareMode === opt.id
-                        ? 'border-[#D96885] bg-[#FDE8EF] text-[#8F3954]'
-                        : 'border-[#E6D9DE] bg-white text-[#5D4E56]'
+                        ? 'border-[#F7B8CC] bg-[#36222E] text-[#F7B8CC]'
+                        : 'border-[#3B2E3D] bg-[#19131B] text-[#CBBAC3]'
                     }`}
                   >
                     {opt.label}
@@ -526,8 +520,8 @@ export function GirlProfileAndPartnerMode({
               </div>
 
               {perms.symptomShareMode === 'selected' && (
-                <div className="p-4 rounded-2xl bg-[#FFF9FB] border border-[#F2D5DF]">
-                  <p className="text-xs font-semibold text-[#5D4E56] mb-2.5">
+                <div className="p-4 rounded-2xl bg-[#19131B] border border-[#3B2E3D]">
+                  <p className="text-xs font-semibold text-[#CBBAC3] mb-2.5">
                     Select which symptoms your partner may see when logged:
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -546,7 +540,7 @@ export function GirlProfileAndPartnerMode({
                           className={`px-3 py-1.5 rounded-lg border text-xs font-medium ${
                             active
                               ? 'border-[#D96885] bg-[#D96885] text-white'
-                              : 'border-[#E6D9DE] bg-white text-[#5D4E56]'
+                              : 'border-[#3B2E3D] bg-[#201922] text-[#CBBAC3]'
                           }`}
                         >
                           {s.label}
@@ -556,7 +550,7 @@ export function GirlProfileAndPartnerMode({
                   </div>
                 </div>
               )}
-              <p className="text-xs text-[#7A6A72]">
+              <p className="text-xs text-[#A894A0]">
                 Personal diary notes are always strictly private and never shared automatically.
               </p>
             </div>
@@ -565,14 +559,14 @@ export function GirlProfileAndPartnerMode({
       </div>
 
       {/* NOTIFICATIONS & REMINDERS */}
-      <div className="rounded-[24px] border border-[#EFE1E6] bg-white p-6 space-y-4">
+      <div className="rounded-[24px] border border-[#352936] bg-[#201922] p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-xl font-semibold text-[#2E262B] flex items-center gap-2">
-              <Bell className="w-5 h-5 text-[#D96885]" />
+            <h2 className="font-display text-xl font-semibold text-[#F7EEF2] flex items-center gap-2">
+              <Bell className="w-5 h-5 text-[#F7B8CC]" />
               Reminders &amp; Notifications
             </h2>
-            <p className="text-xs text-[#6E5F67] mt-1">
+            <p className="text-xs text-[#A894A0] mt-1">
               Browser notifications require device permission and work when PURRiod is open in your browser.
             </p>
           </div>
@@ -582,7 +576,7 @@ export function GirlProfileAndPartnerMode({
               const res = await requestBrowserNotifications();
               setNotifPerm(res);
             }}
-            className="min-h-[40px] px-4 rounded-xl border border-[#E6D9DE] bg-[#FFF8FA] text-xs font-semibold text-[#2E262B] self-start sm:self-auto whitespace-nowrap"
+            className="min-h-[40px] px-4 rounded-xl border border-[#3B2E3D] bg-[#281F2A] text-xs font-semibold text-[#F7EEF2] self-start sm:self-auto whitespace-nowrap"
           >
             {notifPerm === 'granted'
               ? 'Browser alerts enabled'
@@ -592,7 +586,7 @@ export function GirlProfileAndPartnerMode({
           </button>
         </div>
 
-        <div className="divide-y divide-[#F4EAEE]">
+        <div className="divide-y divide-[#322634]">
           {reminders.map((rem) => {
             const meta = GIRL_REMINDER_LABELS[rem.category] ?? {
               title: rem.category,
@@ -604,8 +598,8 @@ export function GirlProfileAndPartnerMode({
                 className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div>
-                  <p className="text-sm font-semibold text-[#2E262B]">{meta.title}</p>
-                  <p className="text-xs text-[#7A6A72]">{meta.desc}</p>
+                  <p className="text-sm font-semibold text-[#F7EEF2]">{meta.title}</p>
+                  <p className="text-xs text-[#A894A0]">{meta.desc}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <input
@@ -614,16 +608,16 @@ export function GirlProfileAndPartnerMode({
                     onChange={(e) =>
                       updateReminder(rem.category, { reminderTime: e.target.value })
                     }
-                    className="min-h-[38px] px-2.5 rounded-lg border border-[#E6D9DE] text-xs tabular-nums"
+                    className="min-h-[38px] px-2.5 rounded-lg border border-[#3B2E3D] bg-[#161117] text-xs text-[#F7EEF2] tabular-nums"
                   />
-                  <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs font-medium text-[#CBBAC3] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={rem.enabled}
                       onChange={(e) =>
                         updateReminder(rem.category, { enabled: e.target.checked })
                       }
-                      className="w-4 h-4 accent-[#D96885]"
+                      className="w-4 h-4 accent-[#F7B8CC]"
                     />
                     On
                   </label>
@@ -638,24 +632,24 @@ export function GirlProfileAndPartnerMode({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <form
           onSubmit={handleSaveProfile}
-          className="rounded-[24px] border border-[#EFE1E6] bg-white p-6 space-y-4"
+          className="rounded-[24px] border border-[#352936] bg-[#201922] p-6 space-y-4"
         >
-          <h2 className="font-display text-xl font-semibold text-[#2E262B]">
+          <h2 className="font-display text-xl font-semibold text-[#F7EEF2]">
             Edit Profile
           </h2>
           <div>
-            <label className="block text-xs font-semibold text-[#5D4E56] mb-1">
+            <label className="block text-xs font-semibold text-[#CBBAC3] mb-1">
               Email
             </label>
             <input
               type="text"
               disabled
               value={userEmail}
-              className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#EFE1E6] bg-[#FAF6F8] text-sm text-[#7A6A72]"
+              className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#322634] bg-[#19131B] text-sm text-[#8D7B85]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#5D4E56] mb-1">
+            <label className="block text-xs font-semibold text-[#CBBAC3] mb-1">
               Display name
             </label>
             <input
@@ -663,18 +657,18 @@ export function GirlProfileAndPartnerMode({
               required
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
-              className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#E6D9DE] text-sm"
+              className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#5D4E56] mb-1">
+            <label className="block text-xs font-semibold text-[#CBBAC3] mb-1">
               Timezone
             </label>
             <input
               type="text"
               value={editTz}
               onChange={(e) => setEditTz(e.target.value)}
-              className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#E6D9DE] text-sm"
+              className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2]"
             />
           </div>
           <button
@@ -690,9 +684,9 @@ export function GirlProfileAndPartnerMode({
           {authProvider === 'password' && (
             <form
               onSubmit={handleChangePassword}
-              className="rounded-[24px] border border-[#EFE1E6] bg-white p-6 space-y-3"
+              className="rounded-[24px] border border-[#352936] bg-[#201922] p-6 space-y-3"
             >
-              <h2 className="font-display text-xl font-semibold text-[#2E262B]">
+              <h2 className="font-display text-xl font-semibold text-[#F7EEF2]">
                 Change Password
               </h2>
               <input
@@ -701,7 +695,7 @@ export function GirlProfileAndPartnerMode({
                 placeholder="Current password"
                 value={curPass}
                 onChange={(e) => setCurPass(e.target.value)}
-                className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#E6D9DE] text-sm"
+                className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2]"
               />
               <input
                 type="password"
@@ -710,27 +704,27 @@ export function GirlProfileAndPartnerMode({
                 placeholder="New password (8+ chars)"
                 value={newPass}
                 onChange={(e) => setNewPass(e.target.value)}
-                className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#E6D9DE] text-sm"
+                className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2]"
               />
               <button
                 type="submit"
                 disabled={busy}
-                className="min-h-[42px] px-5 rounded-xl border border-[#E6D9DE] bg-white hover:bg-[#FFF8FA] text-sm font-semibold text-[#2E262B]"
+                className="min-h-[42px] px-5 rounded-xl border border-[#3B2E3D] bg-[#281F2A] hover:bg-[#342837] text-sm font-semibold text-[#F7EEF2]"
               >
                 Update password
               </button>
             </form>
           )}
 
-          <div className="rounded-[24px] border border-[#EFE1E6] bg-white p-6 space-y-3">
-            <h2 className="font-display text-xl font-semibold text-[#2E262B]">
+          <div className="rounded-[24px] border border-[#352936] bg-[#201922] p-6 space-y-3">
+            <h2 className="font-display text-xl font-semibold text-[#F7EEF2]">
               Data &amp; Account
             </h2>
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={handleExportData}
-                className="min-h-[42px] px-4 rounded-xl border border-[#E6D9DE] bg-white hover:bg-[#FFF8FA] text-xs font-semibold text-[#2E262B] flex items-center gap-2"
+                className="min-h-[42px] px-4 rounded-xl border border-[#3B2E3D] bg-[#19131B] hover:bg-[#281F2A] text-xs font-semibold text-[#F7EEF2] flex items-center gap-2"
               >
                 <Download className="w-4 h-4" />
                 Export personal data (JSON)
@@ -739,7 +733,7 @@ export function GirlProfileAndPartnerMode({
                 type="button"
                 disabled={busy}
                 onClick={handleDeleteRecords}
-                className="min-h-[42px] px-4 rounded-xl border border-amber-200 bg-amber-50 text-xs font-semibold text-amber-900 flex items-center gap-2"
+                className="min-h-[42px] px-4 rounded-xl border border-amber-500/30 bg-amber-950/40 text-xs font-semibold text-amber-200 flex items-center gap-2"
               >
                 <Trash2 className="w-4 h-4" />
                 Delete cycle records
@@ -748,7 +742,7 @@ export function GirlProfileAndPartnerMode({
                 type="button"
                 disabled={busy}
                 onClick={handleDeleteAccount}
-                className="min-h-[42px] px-4 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 flex items-center gap-2"
+                className="min-h-[42px] px-4 rounded-xl border border-rose-500/30 bg-rose-950/40 text-xs font-semibold text-rose-200 flex items-center gap-2"
               >
                 <Trash2 className="w-4 h-4" />
                 Delete account
@@ -756,7 +750,7 @@ export function GirlProfileAndPartnerMode({
               <button
                 type="button"
                 onClick={onLogout}
-                className="min-h-[42px] px-4 rounded-xl border border-[#E6D9DE] bg-white text-xs font-semibold text-[#5D4E56] flex items-center gap-2"
+                className="min-h-[42px] px-4 rounded-xl border border-[#3B2E3D] bg-[#19131B] text-xs font-semibold text-[#CBBAC3] flex items-center gap-2"
               >
                 <LogOut className="w-4 h-4" />
                 Log out

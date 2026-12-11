@@ -9,14 +9,20 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #fffdfb;
-    color: #2e262b;
+    background-color: #161117;
+    color: #f7eef2;
+    color-scheme: dark;
     -webkit-font-smoothing: antialiased;
+    letter-spacing: 0.01em;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
     text-wrap: balance;
+  }
+
+  input, select, textarea {
+    color-scheme: dark;
   }
 }
 

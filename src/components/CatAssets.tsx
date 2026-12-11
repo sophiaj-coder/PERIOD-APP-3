@@ -21,28 +21,28 @@ export function CatLogoMark({ className = 'w-8 h-8' }: { className?: string }) {
     >
       <path
         d="M9 13L11.5 5.5L17 10.2C18 9.9 19 9.8 20 9.8C21 9.8 22 9.9 23 10.2L28.5 5.5L31 13C32.9 15.2 34 18 34 21.2C34 28.5 27.8 34 20 34C12.2 34 6 28.5 6 21.2C6 18 7.1 15.2 9 13Z"
-        fill="#FDE8EF"
-        stroke="#D96885"
+        fill="#2C202D"
+        stroke="#F7B8CC"
         strokeWidth="2"
         strokeLinejoin="round"
       />
-      <circle cx="15" cy="20.5" r="1.6" fill="#2E262B" />
-      <circle cx="25" cy="20.5" r="1.6" fill="#2E262B" />
+      <circle cx="15" cy="20.5" r="1.6" fill="#F7EEF2" />
+      <circle cx="25" cy="20.5" r="1.6" fill="#F7EEF2" />
       <path
         d="M18.4 23.8C19.3 24.7 20.7 24.7 21.6 23.8"
-        stroke="#D96885"
+        stroke="#F7B8CC"
         strokeWidth="1.8"
         strokeLinecap="round"
       />
       <path
         d="M20 22.3L18.8 21.1C18.3 20.6 18.7 19.8 19.4 19.8H20.6C21.3 19.8 21.7 20.6 21.2 21.1L20 22.3Z"
-        fill="#D96885"
+        fill="#F7B8CC"
       />
     </svg>
   );
 }
 
-export function PawAccent({ className = 'w-4 h-4 text-[#D96885]' }: { className?: string }) {
+export function PawAccent({ className = 'w-4 h-4 text-[#F7B8CC]' }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
       <circle cx="6.5" cy="9.5" r="2" />
@@ -69,9 +69,9 @@ export function CatArtwork({
 
   if (failed) {
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#FDE8EF] via-[#FFF8DF] to-[#EFEAFF] p-4 text-center">
+      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#2B1F2D] via-[#221A24] to-[#1D2230] p-4 text-center">
         <CatLogoMark className="w-16 h-16 mb-2" />
-        <span className="text-xs font-medium text-[#6E5F67]">{fallbackTitle}</span>
+        <span className="text-xs font-medium text-[#CBBAC3]">{fallbackTitle}</span>
       </div>
     );
   }
@@ -82,7 +82,7 @@ export function CatArtwork({
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className={className}
+      className={`${className} brightness-[0.9] contrast-[1.04]`}
     />
   );
 }

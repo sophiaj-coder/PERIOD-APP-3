@@ -9,7 +9,6 @@ import {
   LogOut,
   MessageSquare,
   Plus,
-  Send,
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
@@ -318,13 +317,12 @@ export function PartnerExperience({
 
   if (loading && !dashboard) {
     return (
-      <div className="rounded-[24px] border border-[#DCE7F2] bg-white p-10 text-center text-sm text-[#5F6E7E]">
+      <div className="rounded-[24px] border border-[#293545] bg-[#18202B] p-10 text-center text-sm text-[#8699AE]">
         Loading your partner care dashboard...
       </div>
     );
   }
 
-  // If NOT connected (or pending), show connection gate on Home/Cycle/Updates
   if (
     dashboard &&
     !dashboard.connected &&
@@ -332,32 +330,32 @@ export function PartnerExperience({
     activeTab !== 'settings'
   ) {
     return (
-      <div className="max-w-2xl mx-auto rounded-[28px] border border-[#DCE7F2] bg-white p-8 md:p-10 shadow-[0_16px_40px_-20px_rgba(78,126,166,0.2)] space-y-6">
-        <div className="rounded-2xl overflow-hidden aspect-[4/3] max-w-sm mx-auto border border-[#E8F3FC]">
+      <div className="max-w-2xl mx-auto rounded-[28px] border border-[#293545] bg-[#18202B] p-8 md:p-10 space-y-6">
+        <div className="w-16 h-16 rounded-2xl overflow-hidden mx-auto border border-[#2D3B4D]">
           <CatArtwork
             src={PARTNER_LOVE_CAT_IMAGE}
-            alt="Two affectionate kittens waiting to connect"
+            alt="Partner connection icon"
             fallbackTitle="Partner Connection"
           />
         </div>
 
         {error && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          <div className="rounded-xl border border-rose-500/30 bg-rose-950/50 px-4 py-3 text-sm text-rose-200">
             {error}
           </div>
         )}
         {statusMsg && (
-          <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+          <div className="rounded-xl border border-[#A3CCF0]/30 bg-[#1B2B3D] px-4 py-3 text-sm text-[#D6EAFA]">
             {statusMsg}
           </div>
         )}
 
         {dashboard.relationshipStatus === 'pending' ? (
           <div className="text-center space-y-2">
-            <h1 className="font-display text-2xl font-semibold text-[#242F3B]">
+            <h1 className="font-display text-2xl font-semibold text-[#EEF4FA]">
               Waiting for her approval
             </h1>
-            <p className="text-sm text-[#5A6877]">
+            <p className="text-sm text-[#B5C4D4]">
               Your invitation code was submitted! As soon as she approves your request from her
               Partner Mode tab, this dashboard will update automatically.
             </p>
@@ -365,24 +363,24 @@ export function PartnerExperience({
         ) : (
           <>
             <div className="text-center space-y-2">
-              <h1 className="font-display text-3xl font-semibold text-[#242F3B]">
+              <h1 className="font-display text-3xl font-semibold text-[#EEF4FA]">
                 Connect with your partner
               </h1>
-              <p className="text-sm text-[#5A6877]">
+              <p className="text-sm text-[#B5C4D4]">
                 Ask her to generate a single-use invitation code from her PURRiod Profile &rarr;
                 Partner Mode, then enter it below.
               </p>
             </div>
             <form onSubmit={handleConnectCode} className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <KeyRound className="w-4 h-4 text-[#7B92AA] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <KeyRound className="w-4 h-4 text-[#8699AE] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
                   value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
                   placeholder="PURR-XXXX-XXXX"
-                  className="w-full min-h-[46px] pl-10 pr-4 rounded-xl border border-[#D4E2F0] bg-[#F9FCFF] font-mono text-sm uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-[#5D8BB5]/40"
+                  className="w-full min-h-[46px] pl-10 pr-4 rounded-xl border border-[#2D3B4D] bg-[#10151D] font-mono text-sm text-[#EEF4FA] uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-[#A3CCF0]/40"
                 />
               </div>
               <button
@@ -402,25 +400,24 @@ export function PartnerExperience({
   return (
     <div className="space-y-6 pb-8">
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded-xl border border-rose-500/30 bg-rose-950/50 px-4 py-3 text-sm text-rose-200">
           {error}
         </div>
       )}
       {statusMsg && (
-        <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+        <div className="rounded-xl border border-[#A3CCF0]/30 bg-[#1B2B3D] px-4 py-3 text-sm text-[#D6EAFA]">
           {statusMsg}
         </div>
       )}
 
-      {/* TAB 1: HOME (BOYFRIEND DASHBOARD) */}
       {activeTab === 'home' && dashboard && (
         <>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-medium text-[#5A6877]">
+              <p className="text-xs font-medium text-[#8699AE]">
                 Connected to {dashboard.girlName} · Authorized Care View
               </p>
-              <h1 className="mt-1 font-display text-3xl md:text-4xl font-semibold text-[#242F3B]">
+              <h1 className="mt-1 font-display text-3xl md:text-4xl font-semibold text-[#EEF4FA]">
                 How&apos;s my girl doing today? 💗
               </h1>
             </div>
@@ -435,23 +432,22 @@ export function PartnerExperience({
           </div>
 
           {dashboard.sharingPaused ? (
-            <div className="rounded-[24px] border border-[#DCE7F2] bg-[#F5F9FD] p-8 text-center space-y-2">
-              <ShieldCheck className="w-8 h-8 text-[#4E7EA6] mx-auto" />
-              <h2 className="font-display text-xl font-semibold text-[#242F3B]">
+            <div className="rounded-[24px] border border-[#293545] bg-[#18202B] p-8 text-center space-y-2">
+              <ShieldCheck className="w-8 h-8 text-[#A3CCF0] mx-auto" />
+              <h2 className="font-display text-xl font-semibold text-[#EEF4FA]">
                 Sharing is currently paused
               </h2>
-              <p className="text-sm text-[#5A6877] max-w-md mx-auto">
+              <p className="text-sm text-[#B5C4D4] max-w-md mx-auto">
                 {dashboard.girlName} has temporarily paused cycle &amp; symptom sharing. You
                 can still browse phase education or send a sweet note anytime.
               </p>
             </div>
           ) : (
             <>
-              {/* Authorized Cycle Overview + Phase Cat */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                <div className="lg:col-span-8 rounded-[24px] border border-[#DCE7F2] bg-white p-6 md:p-8 flex flex-col justify-between">
+                <div className="lg:col-span-8 rounded-[24px] border border-[#293545] bg-[#18202B] p-6 md:p-8 flex flex-col justify-between">
                   <div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5A6877]">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#A3CCF0]">
                       <span>
                         {dashboard.cycle?.phaseDetails
                           ? dashboard.cycle.phaseDetails.name
@@ -468,24 +464,23 @@ export function PartnerExperience({
                         )}
                     </div>
 
-                    <h2 className="mt-2 font-display text-2xl font-semibold text-[#242F3B]">
+                    <h2 className="mt-2 font-display text-2xl font-semibold text-[#EEF4FA]">
                       {dashboard.cycle?.phaseDetails
                         ? dashboard.cycle.phaseDetails.catTitle
                         : 'Care & Support Overview'}
                     </h2>
 
-                    <p className="mt-2 text-sm text-[#4A5866] leading-relaxed">
+                    <p className="mt-2 text-sm text-[#B5C4D4] leading-relaxed">
                       {dashboard.cycle?.phaseDetails
                         ? dashboard.cycle.phaseDetails.partnerExplanation
                         : 'She has chosen to keep detailed phase notes private right now. Focus on warm support and check-ins.'}
                     </p>
                   </div>
 
-                  {/* Authorized Cycle Estimates */}
-                  <div className="mt-6 pt-5 border-t border-[#EBF2F8] grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="mt-6 pt-5 border-t border-[#253140] grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <p className="text-xs text-[#5A6877]">Upcoming period (est.)</p>
-                      <p className="mt-1 text-sm font-semibold text-[#242F3B] tabular-nums">
+                      <p className="text-xs text-[#8699AE]">Upcoming period (est.)</p>
+                      <p className="mt-1 text-sm font-semibold text-[#F7B8CC] tabular-nums">
                         {dashboard.permissions?.shareUpcomingPeriod
                           ? dashboard.cycle?.predictedNextPeriodStart
                             ? `${dashboard.cycle.predictedNextPeriodStart} (${dashboard.cycle.daysUntilNextPeriod}d)`
@@ -494,16 +489,16 @@ export function PartnerExperience({
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-[#5A6877]">Estimated ovulation</p>
-                      <p className="mt-1 text-sm font-semibold text-[#242F3B] tabular-nums">
+                      <p className="text-xs text-[#8699AE]">Estimated ovulation</p>
+                      <p className="mt-1 text-sm font-semibold text-[#F5DF96] tabular-nums">
                         {dashboard.permissions?.shareOvulation
                           ? dashboard.cycle?.estimatedOvulationDate || 'Not set yet'
                           : 'Private'}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-[#5A6877]">Shared mood</p>
-                      <p className="mt-1 text-sm font-semibold text-[#242F3B]">
+                      <p className="text-xs text-[#8699AE]">Shared mood</p>
+                      <p className="mt-1 text-sm font-semibold text-[#CBBDF5]">
                         {dashboard.permissions?.shareMood
                           ? dashboard.todayUpdate?.overallMood || 'Not updated yet'
                           : 'Private'}
@@ -512,35 +507,45 @@ export function PartnerExperience({
                   </div>
                 </div>
 
-                <div className="lg:col-span-4 rounded-[24px] border border-[#DCE7F2] bg-gradient-to-b from-[#F4F9FE] to-white p-5 flex flex-col justify-between">
-                  <div className="rounded-2xl overflow-hidden aspect-square border border-[#E4EFF9]">
-                    <CatArtwork
-                      src={
-                        dashboard.cycle?.phase
-                          ? PHASE_CAT_IMAGES[dashboard.cycle.phase]
-                          : PARTNER_LOVE_CAT_IMAGE
-                      }
-                      alt="Cycle companion kitty"
-                      fallbackTitle="PURRiod Kitty"
-                    />
+                <div className="lg:col-span-4 rounded-[24px] border border-[#293545] bg-gradient-to-b from-[#1E2836] to-[#18202B] p-6 flex flex-col justify-between gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-14 h-14 rounded-2xl overflow-hidden border border-[#2D3B4D] shrink-0">
+                      <CatArtwork
+                        src={
+                          dashboard.cycle?.phase
+                            ? PHASE_CAT_IMAGES[dashboard.cycle.phase]
+                            : PARTNER_LOVE_CAT_IMAGE
+                        }
+                        alt="Cycle companion kitty"
+                        fallbackTitle="PURRiod Kitty"
+                      />
+                    </div>
+                    <div>
+                      <p className="text-xs text-[#8699AE]">How to support her</p>
+                      <p className="font-display text-lg font-semibold text-[#EEF4FA]">
+                        Care Ideas
+                      </p>
+                    </div>
                   </div>
-                  <p className="mt-3 text-xs text-center text-[#5A6877]">
-                    {dashboard.cycle?.phaseDetails
-                      ? dashboard.cycle.phaseDetails.partnerSupport[0]
-                      : 'Small thoughtful gestures always brighten her day.'}
-                  </p>
+                  <ul className="space-y-2 text-xs text-[#B5C4D4] list-disc pl-4 leading-relaxed">
+                    {(dashboard.cycle?.phaseDetails?.partnerSupport ?? [
+                      'Small thoughtful gestures always brighten her day.',
+                      'Check in gently without putting pressure on her.',
+                    ]).map((tip) => (
+                      <li key={tip}>{tip}</li>
+                    ))}
+                  </ul>
                 </div>
               </div>
 
-              {/* Daily Shared Symptom Summary + Flow Indicator (only if authorized!) */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-7 rounded-[24px] border border-[#DCE7F2] bg-white p-6 space-y-4">
-                  <h2 className="font-display text-xl font-semibold text-[#242F3B]">
+                <div className="lg:col-span-7 rounded-[24px] border border-[#293545] bg-[#18202B] p-6 space-y-4">
+                  <h2 className="font-display text-xl font-semibold text-[#EEF4FA]">
                     Today&apos;s update about your girl 🐱💗
                   </h2>
 
                   {!dashboard.todayUpdate?.hasUpdate ? (
-                    <p className="text-sm text-[#5A6877] py-4">
+                    <p className="text-sm text-[#B5C4D4] py-4">
                       {dashboard.todayUpdate?.message ||
                         "She hasn't updated today's check-in yet."}
                     </p>
@@ -548,14 +553,14 @@ export function PartnerExperience({
                     <div className="space-y-4 text-sm">
                       {dashboard.todayUpdate.physicalSymptoms.length > 0 && (
                         <div>
-                          <p className="text-xs font-semibold text-[#5A6877] mb-1.5">
+                          <p className="text-xs font-semibold text-[#8699AE] mb-1.5">
                             Physical symptoms
                           </p>
-                          <ul className="space-y-1 text-[#242F3B]">
+                          <ul className="space-y-1 text-[#EEF4FA]">
                             {dashboard.todayUpdate.physicalSymptoms.map((s) => (
                               <li key={s.key} className="flex justify-between">
                                 <span>{s.label}</span>
-                                <span className="capitalize font-medium text-[#8F3954]">
+                                <span className="capitalize font-medium text-[#F7B8CC]">
                                   {s.severity}
                                 </span>
                               </li>
@@ -566,14 +571,14 @@ export function PartnerExperience({
 
                       {dashboard.todayUpdate.emotionalSymptoms.length > 0 && (
                         <div>
-                          <p className="text-xs font-semibold text-[#5A6877] mb-1.5">
+                          <p className="text-xs font-semibold text-[#8699AE] mb-1.5">
                             Emotional
                           </p>
-                          <ul className="space-y-1 text-[#242F3B]">
+                          <ul className="space-y-1 text-[#EEF4FA]">
                             {dashboard.todayUpdate.emotionalSymptoms.map((s) => (
                               <li key={s.key} className="flex justify-between">
                                 <span>{s.label}</span>
-                                <span className="capitalize font-medium text-[#4E7EA6]">
+                                <span className="capitalize font-medium text-[#A3CCF0]">
                                   {s.severity}
                                 </span>
                               </li>
@@ -583,11 +588,11 @@ export function PartnerExperience({
                       )}
 
                       {dashboard.todayUpdate.supportiveSuggestion && (
-                        <div className="p-4 rounded-2xl bg-[#F4F9FE] border border-[#DCE7F2]">
-                          <p className="text-xs font-semibold text-[#4E7EA6]">
+                        <div className="p-4 rounded-2xl bg-[#1F2A38] border border-[#2F3F54]">
+                          <p className="text-xs font-semibold text-[#A3CCF0]">
                             Supportive suggestion
                           </p>
-                          <p className="mt-1 text-sm text-[#242F3B]">
+                          <p className="mt-1 text-sm text-[#EEF4FA]">
                             {dashboard.todayUpdate.supportiveSuggestion}
                           </p>
                         </div>
@@ -596,10 +601,9 @@ export function PartnerExperience({
                   )}
                 </div>
 
-                {/* Flow Indicator ONLY if Girl granted shareFlowLevel permission */}
                 {dashboard.permissions?.shareFlowLevel ? (
-                  <div className="lg:col-span-5 rounded-[24px] border border-[#DCE7F2] bg-white p-6 flex flex-col justify-center">
-                    <h2 className="font-display text-lg font-semibold text-[#242F3B] mb-4">
+                  <div className="lg:col-span-5 rounded-[24px] border border-[#293545] bg-[#18202B] p-6 flex flex-col justify-center">
+                    <h2 className="font-display text-lg font-semibold text-[#EEF4FA] mb-4">
                       Today&apos;s Shared Flow
                     </h2>
                     <AnimatedFlowIndicator
@@ -612,11 +616,11 @@ export function PartnerExperience({
                     />
                   </div>
                 ) : (
-                  <div className="lg:col-span-5 rounded-[24px] border border-[#DCE7F2] bg-white p-6 flex flex-col justify-center">
-                    <h2 className="font-display text-lg font-semibold text-[#242F3B] mb-2">
+                  <div className="lg:col-span-5 rounded-[24px] border border-[#293545] bg-[#18202B] p-6 flex flex-col justify-center">
+                    <h2 className="font-display text-lg font-semibold text-[#EEF4FA] mb-2">
                       Care Reminders Today
                     </h2>
-                    <p className="text-xs text-[#5A6877] mb-4">
+                    <p className="text-xs text-[#8699AE] mb-4">
                       Stay thoughtful with small daily care check-ins.
                     </p>
                     <div className="space-y-2.5">
@@ -626,9 +630,9 @@ export function PartnerExperience({
                         return (
                           <div
                             key={r.category}
-                            className="flex items-center justify-between gap-2 py-2 border-b border-[#EBF2F8] last:border-b-0"
+                            className="flex items-center justify-between gap-2 py-2 border-b border-[#253140] last:border-b-0"
                           >
-                            <span className="text-xs font-medium text-[#242F3B]">
+                            <span className="text-xs font-medium text-[#EEF4FA]">
                               {meta?.title ?? r.category}
                             </span>
                             <button
@@ -636,8 +640,8 @@ export function PartnerExperience({
                               onClick={() => completeReminder(r.category)}
                               className={`px-3 py-1 rounded-lg text-xs font-semibold ${
                                 done
-                                  ? 'bg-emerald-50 text-emerald-700'
-                                  : 'bg-[#E8F3FC] text-[#355E82]'
+                                  ? 'bg-emerald-950/60 text-emerald-300'
+                                  : 'bg-[#223449] text-[#A3CCF0]'
                               }`}
                             >
                               {done ? 'Done today' : 'Mark done'}
@@ -654,14 +658,13 @@ export function PartnerExperience({
         </>
       )}
 
-      {/* TAB 2: HER CYCLE (4 EDUCATIONAL PHASE CARDS) */}
       {activeTab === 'cycle' && (
         <div className="space-y-6">
           <div>
-            <h1 className="font-display text-3xl font-semibold text-[#242F3B]">
+            <h1 className="font-display text-3xl font-semibold text-[#EEF4FA]">
               Understanding Her Cycle
             </h1>
-            <p className="mt-1 text-sm text-[#5A6877]">
+            <p className="mt-1 text-sm text-[#B5C4D4]">
               Simple, compassionate guides to each of the four menstrual phases and how you can
               support her.
             </p>
@@ -679,14 +682,14 @@ export function PartnerExperience({
                 return (
                   <div
                     key={phase}
-                    className={`rounded-[24px] border bg-white p-6 space-y-4 ${
+                    className={`rounded-[24px] border bg-[#18202B] p-6 space-y-4 ${
                       isCurrent
-                        ? 'border-[#4E7EA6] ring-2 ring-[#4E7EA6]/20'
-                        : 'border-[#DCE7F2]'
+                        ? 'border-[#A3CCF0] ring-2 ring-[#A3CCF0]/25'
+                        : 'border-[#293545]'
                     }`}
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="w-20 h-20 rounded-2xl overflow-hidden border border-[#EBF2F8] shrink-0">
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-14 h-14 rounded-2xl overflow-hidden border border-[#2D3B4D] shrink-0">
                         <CatArtwork
                           src={PHASE_CAT_IMAGES[phase]}
                           alt={info.catTitle}
@@ -694,24 +697,24 @@ export function PartnerExperience({
                         />
                       </div>
                       <div>
-                        <p className="text-xs font-semibold text-[#4E7EA6]">
+                        <p className="text-xs font-semibold text-[#A3CCF0]">
                           {isCurrent ? 'Her current estimated phase' : info.catTitle}
                         </p>
-                        <h2 className="font-display text-xl font-semibold text-[#242F3B]">
+                        <h2 className="font-display text-xl font-semibold text-[#EEF4FA]">
                           {info.name}
                         </h2>
                       </div>
                     </div>
 
-                    <p className="text-sm text-[#4A5866] leading-relaxed">
+                    <p className="text-sm text-[#B5C4D4] leading-relaxed">
                       {info.partnerExplanation}
                     </p>
 
-                    <div className="pt-3 border-t border-[#EBF2F8]">
-                      <p className="text-xs font-semibold text-[#242F3B] mb-1.5">
+                    <div className="pt-3 border-t border-[#253140]">
+                      <p className="text-xs font-semibold text-[#EEF4FA] mb-1.5">
                         Ways to support her
                       </p>
-                      <ul className="space-y-1.5 text-xs text-[#5A6877] list-disc pl-4">
+                      <ul className="space-y-1.5 text-xs text-[#B5C4D4] list-disc pl-4">
                         {info.partnerSupport.map((tip) => (
                           <li key={tip}>{tip}</li>
                         ))}
@@ -725,20 +728,19 @@ export function PartnerExperience({
         </div>
       )}
 
-      {/* TAB 3: DAILY UPDATES FEED */}
       {activeTab === 'updates' && (
         <div className="space-y-6">
           <div>
-            <h1 className="font-display text-3xl font-semibold text-[#242F3B]">
+            <h1 className="font-display text-3xl font-semibold text-[#EEF4FA]">
               Daily Updates
             </h1>
-            <p className="mt-1 text-sm text-[#5A6877]">
+            <p className="mt-1 text-sm text-[#B5C4D4]">
               Only check-ins and symptoms she has explicitly chosen to share appear here.
             </p>
           </div>
 
           {updatesFeed.length === 0 ? (
-            <div className="rounded-[24px] border border-[#DCE7F2] bg-white p-8 text-center text-sm text-[#5A6877]">
+            <div className="rounded-[24px] border border-[#293545] bg-[#18202B] p-8 text-center text-sm text-[#B5C4D4]">
               No shared check-in updates are available right now.
             </div>
           ) : (
@@ -746,13 +748,13 @@ export function PartnerExperience({
               {updatesFeed.map((upd) => (
                 <div
                   key={upd.entryDate}
-                  className="rounded-[24px] border border-[#DCE7F2] bg-white p-6 space-y-3"
+                  className="rounded-[24px] border border-[#293545] bg-[#18202B] p-6 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-display text-lg font-semibold text-[#242F3B] tabular-nums">
+                    <span className="font-display text-lg font-semibold text-[#EEF4FA] tabular-nums">
                       {upd.entryDate}
                     </span>
-                    <span className="text-xs text-[#5A6877]">
+                    <span className="text-xs text-[#8699AE]">
                       {upd.overallMood ? `Mood: ${upd.overallMood}` : ''}
                       {upd.flowLevel ? ` · Flow: ${upd.flowLevel}` : ''}
                     </span>
@@ -761,13 +763,13 @@ export function PartnerExperience({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                     {upd.physicalSymptoms.length > 0 && (
                       <div>
-                        <p className="text-xs font-semibold text-[#5A6877] mb-1">
+                        <p className="text-xs font-semibold text-[#8699AE] mb-1">
                           Physical
                         </p>
-                        <ul className="space-y-1 text-xs text-[#242F3B]">
+                        <ul className="space-y-1 text-xs text-[#EEF4FA]">
                           {upd.physicalSymptoms.map((s) => (
                             <li key={s.key}>
-                              {s.label}: <span className="capitalize">{s.severity}</span>
+                              {s.label}: <span className="capitalize text-[#F7B8CC]">{s.severity}</span>
                             </li>
                           ))}
                         </ul>
@@ -775,13 +777,13 @@ export function PartnerExperience({
                     )}
                     {upd.emotionalSymptoms.length > 0 && (
                       <div>
-                        <p className="text-xs font-semibold text-[#5A6877] mb-1">
+                        <p className="text-xs font-semibold text-[#8699AE] mb-1">
                           Emotional
                         </p>
-                        <ul className="space-y-1 text-xs text-[#242F3B]">
+                        <ul className="space-y-1 text-xs text-[#EEF4FA]">
                           {upd.emotionalSymptoms.map((s) => (
                             <li key={s.key}>
-                              {s.label}: <span className="capitalize">{s.severity}</span>
+                              {s.label}: <span className="capitalize text-[#A3CCF0]">{s.severity}</span>
                             </li>
                           ))}
                         </ul>
@@ -790,7 +792,7 @@ export function PartnerExperience({
                   </div>
 
                   {upd.supportiveSuggestion && (
-                    <p className="text-xs text-[#4E7EA6] pt-2 border-t border-[#EBF2F8]">
+                    <p className="text-xs text-[#A3CCF0] pt-2 border-t border-[#253140]">
                       Suggestion: {upd.supportiveSuggestion}
                     </p>
                   )}
@@ -801,14 +803,13 @@ export function PartnerExperience({
         </div>
       )}
 
-      {/* TAB 4: LOVE NOTES ("Little Ways to Make Her Smile 💌") */}
       {activeTab === 'lovenotes' && (
         <div className="space-y-6">
           <div>
-            <h1 className="font-display text-3xl font-semibold text-[#242F3B]">
+            <h1 className="font-display text-3xl font-semibold text-[#EEF4FA]">
               Little Ways to Make Her Smile 💌
             </h1>
-            <p className="mt-1 text-sm text-[#5A6877]">
+            <p className="mt-1 text-sm text-[#B5C4D4]">
               Copy a thoughtful note or open your messaging app with it ready to send.
             </p>
           </div>
@@ -821,8 +822,8 @@ export function PartnerExperience({
                 onClick={() => setNoteCategory(cat.id)}
                 className={`min-h-[40px] px-4 rounded-xl border text-xs font-semibold transition-colors ${
                   noteCategory === cat.id
-                    ? 'border-[#4E7EA6] bg-[#4E7EA6] text-white'
-                    : 'border-[#DCE7F2] bg-white text-[#4A5866] hover:bg-[#F4F9FE]'
+                    ? 'border-[#A3CCF0] bg-[#223449] text-[#A3CCF0]'
+                    : 'border-[#293545] bg-[#18202B] text-[#B5C4D4] hover:bg-[#1F2A38]'
                 }`}
               >
                 {cat.label}
@@ -837,18 +838,18 @@ export function PartnerExperience({
                 return (
                   <div
                     key={key}
-                    className="rounded-[24px] border border-[#DCE7F2] bg-white p-6 flex flex-col justify-between gap-4"
+                    className="rounded-[24px] border border-[#293545] bg-[#18202B] p-6 flex flex-col justify-between gap-4"
                   >
-                    <p className="text-sm text-[#242F3B] leading-relaxed">&ldquo;{text}&rdquo;</p>
+                    <p className="text-sm text-[#EEF4FA] leading-relaxed">&ldquo;{text}&rdquo;</p>
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => copyMessage(key, text)}
-                        className="min-h-[40px] px-3.5 rounded-xl border border-[#DCE7F2] bg-[#F9FCFF] hover:bg-[#E8F3FC] text-xs font-semibold text-[#242F3B] flex items-center gap-1.5"
+                        className="min-h-[40px] px-3.5 rounded-xl border border-[#2D3B4D] bg-[#141B25] hover:bg-[#1F2A38] text-xs font-semibold text-[#EEF4FA] flex items-center gap-1.5"
                       >
                         {copiedId === key ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            <Check className="w-3.5 h-3.5 text-emerald-400" />
                             Copied
                           </>
                         ) : (
@@ -872,9 +873,8 @@ export function PartnerExperience({
             )}
           </div>
 
-          {/* Save Custom Love Note */}
-          <div className="rounded-[24px] border border-[#DCE7F2] bg-white p-6 space-y-4">
-            <h2 className="font-display text-xl font-semibold text-[#242F3B]">
+          <div className="rounded-[24px] border border-[#293545] bg-[#18202B] p-6 space-y-4">
+            <h2 className="font-display text-xl font-semibold text-[#EEF4FA]">
               Your Saved Notes
             </h2>
             <form onSubmit={handleSaveCustomNote} className="flex flex-col sm:flex-row gap-3">
@@ -883,7 +883,7 @@ export function PartnerExperience({
                 value={newNoteText}
                 onChange={(e) => setNewNoteText(e.target.value)}
                 placeholder="Write a personal sweet note to save for later..."
-                className="flex-1 min-h-[44px] px-4 rounded-xl border border-[#DCE7F2] text-sm"
+                className="flex-1 min-h-[44px] px-4 rounded-xl border border-[#2D3B4D] bg-[#10151D] text-sm text-[#EEF4FA] placeholder:text-[#6B7D91]"
               />
               <button
                 type="submit"
@@ -895,18 +895,18 @@ export function PartnerExperience({
             </form>
 
             {customNotes.length > 0 && (
-              <div className="divide-y divide-[#EBF2F8]">
+              <div className="divide-y divide-[#253140]">
                 {customNotes.map((n) => (
                   <div
                     key={n.id}
                     className="py-3 flex items-center justify-between gap-3"
                   >
-                    <p className="text-sm text-[#242F3B]">{n.content}</p>
+                    <p className="text-sm text-[#EEF4FA]">{n.content}</p>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => copyMessage(`custom-${n.id}`, n.content)}
-                        className="min-h-[36px] px-3 rounded-lg border border-[#DCE7F2] text-xs font-semibold"
+                        className="min-h-[36px] px-3 rounded-lg border border-[#2D3B4D] text-xs font-semibold text-[#EEF4FA]"
                       >
                         {copiedId === `custom-${n.id}` ? 'Copied' : 'Copy'}
                       </button>
@@ -917,7 +917,7 @@ export function PartnerExperience({
                           await apiFetch(`/api/love-notes/${n.id}`, { method: 'DELETE' });
                           setCustomNotes((prev) => prev.filter((x) => x.id !== n.id));
                         }}
-                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#5A6877] hover:bg-rose-50 hover:text-rose-700"
+                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#8699AE] hover:bg-rose-950/60 hover:text-rose-300"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -930,27 +930,25 @@ export function PartnerExperience({
         </div>
       )}
 
-      {/* TAB 5: PARTNER SETTINGS & REMINDERS */}
       {activeTab === 'settings' && (
         <div className="space-y-6">
           <div>
-            <h1 className="font-display text-3xl font-semibold text-[#242F3B]">
+            <h1 className="font-display text-3xl font-semibold text-[#EEF4FA]">
               Partner Settings &amp; Reminders
             </h1>
-            <p className="mt-1 text-sm text-[#5A6877]">
+            <p className="mt-1 text-sm text-[#B5C4D4]">
               Customize care reminders, browser notifications, and account preferences.
             </p>
           </div>
 
-          {/* Partner Reminders */}
-          <div className="rounded-[24px] border border-[#DCE7F2] bg-white p-6 space-y-4">
+          <div className="rounded-[24px] border border-[#293545] bg-[#18202B] p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-xl font-semibold text-[#242F3B] flex items-center gap-2">
-                  <Bell className="w-5 h-5 text-[#4E7EA6]" />
+                <h2 className="font-display text-xl font-semibold text-[#EEF4FA] flex items-center gap-2">
+                  <Bell className="w-5 h-5 text-[#A3CCF0]" />
                   Care Reminders
                 </h2>
-                <p className="text-xs text-[#5A6877] mt-1">
+                <p className="text-xs text-[#8699AE] mt-1">
                   Reminders only reference cycle data she has authorized. Browser alerts require
                   permission in your browser settings.
                 </p>
@@ -961,7 +959,7 @@ export function PartnerExperience({
                   const res = await requestBrowserNotifications();
                   setNotifPerm(res);
                 }}
-                className="min-h-[40px] px-4 rounded-xl border border-[#DCE7F2] bg-[#F4F9FE] text-xs font-semibold text-[#242F3B] self-start sm:self-auto whitespace-nowrap"
+                className="min-h-[40px] px-4 rounded-xl border border-[#2D3B4D] bg-[#1F2A38] text-xs font-semibold text-[#EEF4FA] self-start sm:self-auto whitespace-nowrap"
               >
                 {notifPerm === 'granted'
                   ? 'Browser alerts enabled'
@@ -969,7 +967,7 @@ export function PartnerExperience({
               </button>
             </div>
 
-            <div className="divide-y divide-[#EBF2F8]">
+            <div className="divide-y divide-[#253140]">
               {reminders.map((rem) => {
                 const meta = PARTNER_REMINDER_META[rem.category] ?? {
                   title: rem.category,
@@ -982,8 +980,8 @@ export function PartnerExperience({
                     className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-[#242F3B]">{meta.title}</p>
-                      <p className="text-xs text-[#5A6877]">{meta.desc}</p>
+                      <p className="text-sm font-semibold text-[#EEF4FA]">{meta.title}</p>
+                      <p className="text-xs text-[#8699AE]">{meta.desc}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5">
                       <select
@@ -991,7 +989,7 @@ export function PartnerExperience({
                         onChange={(e) =>
                           updateReminder(rem.category, { frequency: e.target.value })
                         }
-                        className="min-h-[38px] px-2.5 rounded-lg border border-[#DCE7F2] bg-white text-xs"
+                        className="min-h-[38px] px-2.5 rounded-lg border border-[#2D3B4D] bg-[#10151D] text-xs text-[#EEF4FA]"
                       >
                         <option value="daily">Daily</option>
                         <option value="cycle_based">Cycle-based</option>
@@ -1004,28 +1002,28 @@ export function PartnerExperience({
                         onChange={(e) =>
                           updateReminder(rem.category, { reminderTime: e.target.value })
                         }
-                        className="min-h-[38px] px-2.5 rounded-lg border border-[#DCE7F2] text-xs tabular-nums"
+                        className="min-h-[38px] px-2.5 rounded-lg border border-[#2D3B4D] bg-[#10151D] text-xs text-[#EEF4FA] tabular-nums"
                       />
                       <button
                         type="button"
                         onClick={() => completeReminder(rem.category)}
                         className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold flex items-center gap-1 ${
                           completedToday
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-[#E8F3FC] text-[#355E82]'
+                            ? 'bg-emerald-950/60 text-emerald-300'
+                            : 'bg-[#223449] text-[#A3CCF0]'
                         }`}
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         {completedToday ? 'Completed' : 'Complete'}
                       </button>
-                      <label className="flex items-center gap-1.5 text-xs font-medium">
+                      <label className="flex items-center gap-1.5 text-xs font-medium text-[#B5C4D4]">
                         <input
                           type="checkbox"
                           checked={rem.enabled}
                           onChange={(e) =>
                             updateReminder(rem.category, { enabled: e.target.checked })
                           }
-                          className="w-4 h-4 accent-[#4E7EA6]"
+                          className="w-4 h-4 accent-[#A3CCF0]"
                         />
                         On
                       </label>
@@ -1036,7 +1034,6 @@ export function PartnerExperience({
             </div>
           </div>
 
-          {/* Profile & Account Actions */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <form
               onSubmit={async (e) => {
@@ -1048,23 +1045,23 @@ export function PartnerExperience({
                 await onProfileUpdated();
                 setStatusMsg('Profile updated.');
               }}
-              className="rounded-[24px] border border-[#DCE7F2] bg-white p-6 space-y-3"
+              className="rounded-[24px] border border-[#293545] bg-[#18202B] p-6 space-y-3"
             >
-              <h2 className="font-display text-xl font-semibold text-[#242F3B]">
+              <h2 className="font-display text-xl font-semibold text-[#EEF4FA]">
                 Edit Profile
               </h2>
               <input
                 type="text"
                 disabled
                 value={userEmail}
-                className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#EBF2F8] bg-[#F9FCFF] text-sm text-[#5A6877]"
+                className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#253140] bg-[#141B25] text-sm text-[#8699AE]"
               />
               <input
                 type="text"
                 required
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#DCE7F2] text-sm"
+                className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#2D3B4D] bg-[#10151D] text-sm text-[#EEF4FA]"
               />
               <button
                 type="submit"
@@ -1074,7 +1071,7 @@ export function PartnerExperience({
               </button>
             </form>
 
-            <div className="rounded-[24px] border border-[#DCE7F2] bg-white p-6 space-y-4">
+            <div className="rounded-[24px] border border-[#293545] bg-[#18202B] p-6 space-y-4">
               {authProvider === 'password' && (
                 <form
                   onSubmit={async (e) => {
@@ -1091,9 +1088,9 @@ export function PartnerExperience({
                       setError(err instanceof Error ? err.message : 'Failed.');
                     }
                   }}
-                  className="space-y-2.5 pb-4 border-b border-[#EBF2F8]"
+                  className="space-y-2.5 pb-4 border-b border-[#253140]"
                 >
-                  <h2 className="font-display text-lg font-semibold text-[#242F3B]">
+                  <h2 className="font-display text-lg font-semibold text-[#EEF4FA]">
                     Change Password
                   </h2>
                   <input
@@ -1102,7 +1099,7 @@ export function PartnerExperience({
                     placeholder="Current password"
                     value={curPass}
                     onChange={(e) => setCurPass(e.target.value)}
-                    className="w-full min-h-[40px] px-3 rounded-xl border border-[#DCE7F2] text-sm"
+                    className="w-full min-h-[40px] px-3 rounded-xl border border-[#2D3B4D] bg-[#10151D] text-sm text-[#EEF4FA]"
                   />
                   <input
                     type="password"
@@ -1111,11 +1108,11 @@ export function PartnerExperience({
                     placeholder="New password"
                     value={newPass}
                     onChange={(e) => setNewPass(e.target.value)}
-                    className="w-full min-h-[40px] px-3 rounded-xl border border-[#DCE7F2] text-sm"
+                    className="w-full min-h-[40px] px-3 rounded-xl border border-[#2D3B4D] bg-[#10151D] text-sm text-[#EEF4FA]"
                   />
                   <button
                     type="submit"
-                    className="min-h-[40px] px-4 rounded-xl border border-[#DCE7F2] text-xs font-semibold"
+                    className="min-h-[40px] px-4 rounded-xl border border-[#2D3B4D] bg-[#1F2A38] text-xs font-semibold text-[#EEF4FA]"
                   >
                     Update password
                   </button>
@@ -1127,7 +1124,7 @@ export function PartnerExperience({
                   <button
                     type="button"
                     onClick={handleDisconnect}
-                    className="min-h-[42px] px-4 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700"
+                    className="min-h-[42px] px-4 rounded-xl border border-rose-500/30 bg-rose-950/40 text-xs font-semibold text-rose-200"
                   >
                     Disconnect partner
                   </button>
@@ -1138,14 +1135,14 @@ export function PartnerExperience({
                     await apiFetch('/api/account', { method: 'DELETE' });
                     await onLogout();
                   }}
-                  className="min-h-[42px] px-4 rounded-xl border border-rose-200 bg-white text-xs font-semibold text-rose-700"
+                  className="min-h-[42px] px-4 rounded-xl border border-rose-500/30 bg-[#141B25] text-xs font-semibold text-rose-200"
                 >
                   Delete account
                 </button>
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="min-h-[42px] px-4 rounded-xl border border-[#DCE7F2] bg-white text-xs font-semibold text-[#4A5866] flex items-center gap-2"
+                  className="min-h-[42px] px-4 rounded-xl border border-[#2D3B4D] bg-[#141B25] text-xs font-semibold text-[#B5C4D4] flex items-center gap-2"
                 >
                   <LogOut className="w-4 h-4" />
                   Log out

@@ -114,7 +114,6 @@ export default function App() {
     };
   }, [loadSessionAndData]);
 
-  // Real-time WebSocket connection when authenticated
   useEffect(() => {
     if (!me) return;
     let ws: WebSocket | null = null;
@@ -173,7 +172,6 @@ export default function App() {
     };
   }, [me?.user.id]);
 
-  // Refresh Girl data when wsSignal bumps
   useEffect(() => {
     if (wsSignal > 0 && me?.profile.role === 'girl') {
       loadSessionAndData();
@@ -206,9 +204,9 @@ export default function App() {
 
   if (booting) {
     return (
-      <div className="min-h-screen bg-[#FFFDFB] flex flex-col items-center justify-center gap-3">
+      <div className="min-h-screen bg-[#161117] flex flex-col items-center justify-center gap-3">
         <CatLogoMark className="w-12 h-12" />
-        <p className="font-display text-lg font-semibold text-[#2E262B]">
+        <p className="font-display text-lg font-semibold text-[#F7EEF2]">
           Warming up PURRiod...
         </p>
       </div>
@@ -249,21 +247,26 @@ export default function App() {
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
-  const accentBg = isPartner ? 'bg-[#E8F3FC]' : 'bg-[#FDE8EF]';
-  const accentText = isPartner ? 'text-[#355E82]' : 'text-[#8F3954]';
-  const shellBg = isPartner ? 'bg-[#FAFCFF]' : 'bg-[#FFFDFB]';
-  const borderCol = isPartner ? 'border-[#DCE7F2]' : 'border-[#EFE1E6]';
+  const shellBg = isPartner ? 'bg-[#10151D]' : 'bg-[#161117]';
+  const surfaceBg = isPartner ? 'bg-[#161D27]' : 'bg-[#1D161F]';
+  const borderCol = isPartner ? 'border-[#273344]' : 'border-[#332735]';
+  const accentBg = isPartner ? 'bg-[#1F3145]' : 'bg-[#36222E]';
+  const accentText = isPartner ? 'text-[#A3CCF0]' : 'text-[#F7B8CC]';
 
   return (
-    <div className={`min-h-screen ${shellBg} text-[#2E262B] flex flex-col lg:flex-row`}>
+    <div
+      className={`min-h-screen ${shellBg} ${
+        isPartner ? 'text-[#EEF4FA]' : 'text-[#F7EEF2]'
+      } flex flex-col lg:flex-row`}
+    >
       {/* Desktop Left Sidebar */}
       <aside
-        className={`hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r ${borderCol} bg-white px-5 py-6 justify-between`}
+        className={`hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r ${borderCol} ${surfaceBg} px-5 py-6 justify-between`}
       >
         <div>
           <div className="flex items-center gap-2.5 px-2">
             <CatLogoMark className="w-9 h-9" />
-            <span className="font-display text-2xl font-bold tracking-tight text-[#2E262B]">
+            <span className="font-display text-2xl font-bold tracking-tight">
               PURRiod
             </span>
           </div>
@@ -281,7 +284,7 @@ export default function App() {
                       className={`w-full min-h-[44px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-colors whitespace-nowrap ${
                         active
                           ? `${accentBg} ${accentText}`
-                          : 'text-[#5A6877] hover:bg-[#F5F9FD] hover:text-[#242F3B]'
+                          : 'text-[#9FB0C3] hover:bg-[#1C2533] hover:text-[#EEF4FA]'
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
@@ -303,7 +306,7 @@ export default function App() {
                       className={`w-full min-h-[44px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-colors whitespace-nowrap ${
                         active
                           ? `${accentBg} ${accentText}`
-                          : 'text-[#6E5F67] hover:bg-[#FFF5F8] hover:text-[#2E262B]'
+                          : 'text-[#B5A1AC] hover:bg-[#281F2B] hover:text-[#F7EEF2]'
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
@@ -314,11 +317,13 @@ export default function App() {
           </nav>
         </div>
 
-        <div className="pt-4 border-t border-[#F4EAEE] px-2">
-          <p className="text-xs font-semibold text-[#2E262B] truncate">
-            {me.profile.displayName}
-          </p>
-          <p className="text-[11px] text-[#7A6A72] truncate">
+        <div className={`pt-4 border-t ${borderCol} px-2`}>
+          <p className="text-xs font-semibold truncate">{me.profile.displayName}</p>
+          <p
+            className={`text-[11px] truncate ${
+              isPartner ? 'text-[#8699AE]' : 'text-[#9D8A94]'
+            }`}
+          >
             {isPartner ? 'Partner Account' : 'Girl Account'} · {me.user.email}
           </p>
         </div>
@@ -326,18 +331,21 @@ export default function App() {
 
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-h-screen">
-        {/* Top Bar (3-zone contract: Brand/Context | Spacer | Notification action) */}
         <header
-          className={`sticky top-0 z-30 h-14 px-4 sm:px-8 border-b ${borderCol} bg-white/90 backdrop-blur-md flex items-center justify-between gap-8`}
+          className={`sticky top-0 z-30 h-14 px-4 sm:px-8 border-b ${borderCol} ${surfaceBg}/90 backdrop-blur-md flex items-center justify-between gap-8`}
         >
           <div className="flex items-center gap-2.5 lg:hidden">
             <CatLogoMark className="w-7 h-7" />
-            <span className="font-display text-lg font-bold text-[#2E262B] whitespace-nowrap">
+            <span className="font-display text-lg font-bold whitespace-nowrap">
               PURRiod
             </span>
           </div>
 
-          <span className="hidden lg:inline text-xs font-medium text-[#7A6A72] whitespace-nowrap">
+          <span
+            className={`hidden lg:inline text-xs font-medium whitespace-nowrap ${
+              isPartner ? 'text-[#8699AE]' : 'text-[#9D8A94]'
+            }`}
+          >
             Understand your cycle. Feel understood. Stay loved.
           </span>
 
@@ -346,46 +354,56 @@ export default function App() {
               type="button"
               onClick={openNotifications}
               aria-label="Notifications"
-              className="min-h-[40px] px-3 rounded-xl border border-[#EDE1E6] bg-white hover:bg-[#FFF8FA] text-xs font-semibold text-[#2E262B] flex items-center gap-2 whitespace-nowrap"
+              className={`min-h-[40px] px-3 rounded-xl border ${borderCol} ${
+                isPartner
+                  ? 'bg-[#1D2634] hover:bg-[#243042] text-[#EEF4FA]'
+                  : 'bg-[#261D28] hover:bg-[#312534] text-[#F7EEF2]'
+              } text-xs font-semibold flex items-center gap-2 whitespace-nowrap`}
             >
               <Bell className="w-4 h-4" />
               <span>Alerts</span>
               {me.unreadNotifications > 0 && (
-                <span className="font-mono text-[11px] text-[#B84967] tabular-nums">
+                <span className={`font-mono text-[11px] tabular-nums ${accentText}`}>
                   ({me.unreadNotifications})
                 </span>
               )}
             </button>
 
             {showNotifs && (
-              <div className="absolute right-0 top-12 w-80 max-w-[90vw] rounded-2xl border border-[#EFE1E6] bg-white shadow-xl p-4 z-50 space-y-3">
+              <div
+                className={`absolute right-0 top-12 w-80 max-w-[90vw] rounded-2xl border ${borderCol} ${
+                  isPartner ? 'bg-[#18202B]' : 'bg-[#201922]'
+                } shadow-2xl p-4 z-50 space-y-3`}
+              >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#2E262B]">
-                    Notifications
-                  </span>
+                  <span className="text-sm font-semibold">Notifications</span>
                   <button
                     type="button"
                     onClick={markAllNotifsRead}
-                    className="text-xs font-semibold text-[#B84967] hover:underline"
+                    className={`text-xs font-semibold hover:underline ${accentText}`}
                   >
                     Mark all read
                   </button>
                 </div>
                 {notifList.length === 0 ? (
-                  <p className="text-xs text-[#7A6A72] py-3">
-                    No notifications yet.
-                  </p>
+                  <p className="text-xs text-[#9D8A94] py-3">No notifications yet.</p>
                 ) : (
                   <div className="space-y-2.5 max-h-64 overflow-y-auto">
                     {notifList.map((n) => (
                       <div
                         key={n.id}
                         className={`p-2.5 rounded-xl text-xs ${
-                          n.isRead ? 'bg-[#FFFDFB]' : 'bg-[#FFF5F8]'
+                          n.isRead
+                            ? isPartner
+                              ? 'bg-[#141B25]'
+                              : 'bg-[#19131B]'
+                            : isPartner
+                              ? 'bg-[#1F2F42]'
+                              : 'bg-[#31212E]'
                         }`}
                       >
-                        <p className="font-semibold text-[#2E262B]">{n.title}</p>
-                        <p className="mt-0.5 text-[#6E5F67]">{n.message}</p>
+                        <p className="font-semibold">{n.title}</p>
+                        <p className="mt-0.5 text-[#B5A1AC]">{n.message}</p>
                       </div>
                     ))}
                   </div>
@@ -395,7 +413,6 @@ export default function App() {
           </div>
         </header>
 
-        {/* Main Viewport */}
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 pb-24 lg:pb-10">
           {isPartner ? (
             <PartnerExperience
@@ -468,10 +485,10 @@ export default function App() {
         </main>
       </div>
 
-      {/* Mobile Fixed Bottom Navigation Bar (5 tabs, compact height <= 15% cap) */}
+      {/* Mobile Fixed Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 border-t ${borderCol} bg-white/95 backdrop-blur-md grid grid-cols-5 items-center`}
+        className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 border-t ${borderCol} ${surfaceBg}/95 backdrop-blur-md grid grid-cols-5 items-center`}
       >
         {isPartner
           ? partnerNavItems.map((item) => {
@@ -483,7 +500,7 @@ export default function App() {
                   type="button"
                   onClick={() => setPartnerTab(item.id)}
                   className={`h-full flex flex-col items-center justify-center gap-0.5 px-1 ${
-                    active ? 'text-[#4E7EA6] font-semibold' : 'text-[#6D7A88]'
+                    active ? 'text-[#A3CCF0] font-semibold' : 'text-[#8699AE]'
                   }`}
                 >
                   <Icon className="w-5 h-5" />
@@ -505,7 +522,7 @@ export default function App() {
                     setGirlTab(item.id);
                   }}
                   className={`h-full flex flex-col items-center justify-center gap-0.5 px-1 ${
-                    active ? 'text-[#B84967] font-semibold' : 'text-[#7A6A72]'
+                    active ? 'text-[#F7B8CC] font-semibold' : 'text-[#9D8A94]'
                   }`}
                 >
                   <Icon className="w-5 h-5" />

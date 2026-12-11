@@ -14,40 +14,35 @@ const FLOW_CONFIG: Record<
     description: string;
     waveFront: string;
     waveBack: string;
-    textColor: string;
   }
 > = {
   spotting: {
     label: 'Spotting',
     fillPercent: 22,
     description: 'Very light, occasional trace',
-    waveFront: '#F6B8C8',
-    waveBack: '#FCE1E9',
-    textColor: '#9E4761',
+    waveFront: '#F7B8CC',
+    waveBack: '#D88EA7',
   },
   light: {
     label: 'Light flow',
     fillPercent: 42,
     description: 'Gentle, light flow day',
     waveFront: '#EE95AE',
-    waveBack: '#F8C5D4',
-    textColor: '#8F3954',
+    waveBack: '#C96D89',
   },
   medium: {
     label: 'Medium flow',
     fillPercent: 66,
     description: 'Steady, moderate flow day',
     waveFront: '#E07291',
-    waveBack: '#F1A6BC',
-    textColor: '#FFFFFF',
+    waveBack: '#B84D6E',
   },
   heavy: {
     label: 'Heavy flow',
     fillPercent: 86,
     description: 'High flow — prioritize rest & hydration',
-    waveFront: '#C84E72',
-    waveBack: '#E485A1',
-    textColor: '#FFFFFF',
+    waveFront: '#D15579',
+    waveBack: '#9E3856',
   },
 };
 
@@ -61,9 +56,8 @@ export function AnimatedFlowIndicator({
 
   return (
     <div className="flex items-center gap-5">
-      {/* Abstract rounded vessel */}
       <div
-        className={`relative overflow-hidden rounded-[28px] border border-[#F1D5DF] bg-[#FFF8FA] shrink-0 ${
+        className={`relative overflow-hidden rounded-[28px] border border-[#443346] bg-[#261D28] shrink-0 ${
           compact ? 'w-20 h-28' : 'w-28 h-36'
         }`}
         role="img"
@@ -73,17 +67,15 @@ export function AnimatedFlowIndicator({
             : 'Abstract flow indicator: Not updated yet'
         }
       >
-        {/* Subtle kitty ears silhouette watermark inside glass */}
         <div
-          className="absolute inset-0 pointer-events-none opacity-25 flex items-center justify-center"
+          className="absolute inset-0 pointer-events-none opacity-20 flex items-center justify-center"
           aria-hidden="true"
         >
-          <svg viewBox="0 0 64 64" className="w-12 h-12 text-[#E8B4C4]" fill="currentColor">
+          <svg viewBox="0 0 64 64" className="w-12 h-12 text-[#F7B8CC]" fill="currentColor">
             <path d="M18 22L21 10L29 17C31 16.5 33 16.5 35 17L43 10L46 22C49 25 51 29 51 34C51 44 42.5 52 32 52C21.5 52 13 44 13 34C13 29 15 25 18 22Z" />
           </svg>
         </div>
 
-        {/* Liquid column */}
         <div
           className="absolute bottom-0 left-0 right-0 transition-all duration-700 ease-out"
           style={{
@@ -92,7 +84,6 @@ export function AnimatedFlowIndicator({
         >
           {config && (
             <>
-              {/* Back gentle wave */}
               <div className="absolute -top-3 left-0 w-[200%] h-5 animate-wave-reverse opacity-75">
                 <svg
                   viewBox="0 0 200 20"
@@ -105,7 +96,6 @@ export function AnimatedFlowIndicator({
                   />
                 </svg>
               </div>
-              {/* Front gentle wave */}
               <div className="absolute -top-2.5 left-0 w-[200%] h-5 animate-wave-slow">
                 <svg
                   viewBox="0 0 200 20"
@@ -118,7 +108,6 @@ export function AnimatedFlowIndicator({
                   />
                 </svg>
               </div>
-              {/* Gradient liquid body */}
               <div
                 className="w-full h-full"
                 style={{
@@ -129,21 +118,20 @@ export function AnimatedFlowIndicator({
           )}
         </div>
 
-        {/* Glass highlight */}
         <div
-          className="absolute top-2.5 left-2.5 bottom-2.5 w-1.5 rounded-full bg-white/55 pointer-events-none"
+          className="absolute top-2.5 left-2.5 bottom-2.5 w-1.5 rounded-full bg-white/15 pointer-events-none"
           aria-hidden="true"
         />
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium text-[#7A6A72]">
+        <p className="text-xs font-medium text-[#A894A0]">
           Abstract flow visualization
         </p>
-        <p className="mt-1 text-lg font-display font-semibold text-[#2E262B]">
+        <p className="mt-1 text-lg font-display font-semibold text-[#F7EEF2]">
           {config ? config.label : 'Not updated yet'}
         </p>
-        <p className="mt-1 text-sm text-[#6E5F67] leading-relaxed">
+        <p className="mt-1 text-sm text-[#CBBAC3] leading-relaxed">
           {subtitle ??
             (config
               ? config.description

@@ -86,10 +86,10 @@ export function CalendarView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-semibold text-[#2E262B]">
+          <h1 className="font-display text-3xl font-semibold text-[#F7EEF2]">
             Cycle Calendar
           </h1>
-          <p className="mt-1 text-sm text-[#6E5F67]">
+          <p className="mt-1 text-sm text-[#CBBAC3]">
             Logged periods, predicted estimates, fertile window estimates, and daily check-ins.
           </p>
         </div>
@@ -99,27 +99,27 @@ export function CalendarView({
             type="button"
             aria-label="Previous month"
             onClick={prevMonth}
-            className="w-11 h-11 rounded-xl border border-[#E6D9DE] bg-white hover:bg-[#FFF6F8] flex items-center justify-center"
+            className="w-11 h-11 rounded-xl border border-[#3B2E3D] bg-[#201922] hover:bg-[#2B222D] flex items-center justify-center"
           >
-            <ChevronLeft className="w-5 h-5 text-[#2E262B]" />
+            <ChevronLeft className="w-5 h-5 text-[#F7EEF2]" />
           </button>
-          <span className="min-w-[160px] text-center font-display text-lg font-semibold text-[#2E262B]">
+          <span className="min-w-[160px] text-center font-display text-lg font-semibold text-[#F7EEF2]">
             {monthTitle}
           </span>
           <button
             type="button"
             aria-label="Next month"
             onClick={nextMonth}
-            className="w-11 h-11 rounded-xl border border-[#E6D9DE] bg-white hover:bg-[#FFF6F8] flex items-center justify-center"
+            className="w-11 h-11 rounded-xl border border-[#3B2E3D] bg-[#201922] hover:bg-[#2B222D] flex items-center justify-center"
           >
-            <ChevronRight className="w-5 h-5 text-[#2E262B]" />
+            <ChevronRight className="w-5 h-5 text-[#F7EEF2]" />
           </button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-8 rounded-[24px] border border-[#EFE1E6] bg-white p-4 sm:p-6">
-          <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-[#7A6A72] mb-2">
+        <div className="lg:col-span-8 rounded-[24px] border border-[#352936] bg-[#201922] p-4 sm:p-6">
+          <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-[#A894A0] mb-2">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
               <div key={d} className="py-2">
                 {d}
@@ -130,16 +130,16 @@ export function CalendarView({
           <div className="grid grid-cols-7 gap-1.5">
             {days.map((day) => {
               const isSelected = day.date === selectedDay;
-              let bgClass = 'bg-[#FFFDFB] hover:bg-[#FAF2F5] text-[#2E262B]';
+              let bgClass = 'bg-[#19131B] hover:bg-[#281F2A] text-[#E6DAE0]';
               if (day.isActualPeriod) {
-                bgClass = 'bg-[#FDE4EC] text-[#8F3954] font-semibold';
+                bgClass = 'bg-[#452130] text-[#F7B8CC] font-semibold';
               } else if (day.isPredictedPeriod) {
                 bgClass =
-                  'bg-[#FFF5F8] text-[#B84967] border border-dashed border-[#E88DA3]';
+                  'bg-[#2C1B24] text-[#F7B8CC] border border-dashed border-[#A8556F]';
               } else if (day.isEstimatedOvulation) {
-                bgClass = 'bg-[#FFF3CC] text-[#7A5912] font-semibold';
+                bgClass = 'bg-[#3B301B] text-[#F5DF96] font-semibold';
               } else if (day.isFertileWindow) {
-                bgClass = 'bg-[#EFEAFF] text-[#5B4B8A]';
+                bgClass = 'bg-[#2A233D] text-[#CBBDF5]';
               }
 
               return (
@@ -148,8 +148,8 @@ export function CalendarView({
                   type="button"
                   onClick={() => setSelectedDay(day.date)}
                   className={`min-h-[54px] sm:min-h-[64px] rounded-xl p-1.5 flex flex-col items-center justify-between transition-all ${bgClass} ${
-                    !day.inCurrentMonth ? 'opacity-40' : ''
-                  } ${isSelected ? 'ring-2 ring-[#D96885] ring-offset-1' : ''} ${
+                    !day.inCurrentMonth ? 'opacity-35' : ''
+                  } ${isSelected ? 'ring-2 ring-[#F7B8CC] ring-offset-1 ring-offset-[#201922]' : ''} ${
                     day.isToday ? 'font-bold' : ''
                   }`}
                 >
@@ -159,13 +159,13 @@ export function CalendarView({
                   <div className="flex items-center gap-1">
                     {day.hasCheckin && (
                       <span
-                        className="w-1.5 h-1.5 rounded-full bg-[#D96885]"
+                        className="w-1.5 h-1.5 rounded-full bg-[#F7B8CC]"
                         title="Check-in logged"
                       />
                     )}
                     {day.isEstimatedOvulation && (
                       <span
-                        className="w-1.5 h-1.5 rounded-full bg-[#D99B26]"
+                        className="w-1.5 h-1.5 rounded-full bg-[#F5DF96]"
                         title="Estimated ovulation"
                       />
                     )}
@@ -175,31 +175,31 @@ export function CalendarView({
             })}
           </div>
 
-          <div className="mt-5 pt-4 border-t border-[#F4EAEE] flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#6E5F67]">
+          <div className="mt-5 pt-4 border-t border-[#322634] flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#CBBAC3]">
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-[#FDE4EC]" /> Logged period
+              <span className="w-3 h-3 rounded bg-[#452130]" /> Logged period
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded border border-dashed border-[#E88DA3] bg-[#FFF5F8]" />{' '}
+              <span className="w-3 h-3 rounded border border-dashed border-[#A8556F] bg-[#2C1B24]" />{' '}
               Predicted period (est.)
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-[#EFEAFF]" /> Fertile window (est.)
+              <span className="w-3 h-3 rounded bg-[#2A233D]" /> Fertile window (est.)
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-[#FFF3CC]" /> Ovulation (est.)
+              <span className="w-3 h-3 rounded bg-[#3B301B]" /> Ovulation (est.)
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#D96885]" /> Daily check-in
+              <span className="w-2 h-2 rounded-full bg-[#F7B8CC]" /> Daily check-in
             </span>
           </div>
         </div>
 
         {/* Selected Day Details */}
-        <div className="lg:col-span-4 rounded-[24px] border border-[#EFE1E6] bg-white p-6 space-y-4">
+        <div className="lg:col-span-4 rounded-[24px] border border-[#352936] bg-[#201922] p-6 space-y-4">
           <div>
-            <p className="text-xs text-[#7A6A72] tabular-nums">{selectedDay}</p>
-            <h2 className="mt-1 font-display text-xl font-semibold text-[#2E262B]">
+            <p className="text-xs text-[#A894A0] tabular-nums">{selectedDay}</p>
+            <h2 className="mt-1 font-display text-xl font-semibold text-[#F7EEF2]">
               {selectedDayInfo?.isActualPeriod
                 ? 'Logged Period Day'
                 : selectedDayInfo?.isPredictedPeriod
@@ -214,31 +214,31 @@ export function CalendarView({
 
           {selectedCheckin ? (
             <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between text-xs text-[#7A6A72]">
+              <div className="flex items-center justify-between text-xs text-[#A894A0]">
                 <span>Mood: {selectedCheckin.overallMood || 'Not logged'}</span>
                 <span>Flow: {selectedCheckin.flowLevel || 'Not logged'}</span>
               </div>
 
               {selectedCheckin.symptoms.length > 0 ? (
                 <div className="space-y-1.5">
-                  <p className="text-xs font-semibold text-[#5D4E56]">Symptoms logged</p>
-                  <ul className="space-y-1 text-xs text-[#2E262B]">
+                  <p className="text-xs font-semibold text-[#CBBAC3]">Symptoms logged</p>
+                  <ul className="space-y-1 text-xs text-[#F7EEF2]">
                     {selectedCheckin.symptoms.map((s) => (
                       <li key={s.id} className="flex justify-between">
                         <span>{s.symptomLabel}</span>
-                        <span className="capitalize text-[#7A6A72]">{s.severity}</span>
+                        <span className="capitalize text-[#F7B8CC]">{s.severity}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
               ) : (
-                <p className="text-xs text-[#6E5F67]">Wellness details logged for this date.</p>
+                <p className="text-xs text-[#CBBAC3]">Wellness details logged for this date.</p>
               )}
 
               {selectedCheckin.personalNotes && (
-                <div className="pt-2 border-t border-[#F4EAEE]">
-                  <p className="text-xs font-semibold text-[#5D4E56]">Private note</p>
-                  <p className="mt-1 text-xs text-[#6E5F67] italic">
+                <div className="pt-2 border-t border-[#322634]">
+                  <p className="text-xs font-semibold text-[#CBBAC3]">Private note</p>
+                  <p className="mt-1 text-xs text-[#A894A0] italic">
                     {selectedCheckin.personalNotes}
                   </p>
                 </div>
@@ -248,7 +248,7 @@ export function CalendarView({
                 type="button"
                 disabled={toggling}
                 onClick={toggleDayPrivacy}
-                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E6D9DE] text-xs font-semibold text-[#5D4E56] hover:bg-[#FFF8FA] flex items-center justify-center gap-2"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#3B2E3D] bg-[#19131B] text-xs font-semibold text-[#CBBAC3] hover:bg-[#2A202D] flex items-center justify-center gap-2"
               >
                 {selectedCheckin.isHiddenFromPartner ? (
                   <>
@@ -264,7 +264,7 @@ export function CalendarView({
               </button>
             </div>
           ) : (
-            <p className="text-sm text-[#6E5F67]">
+            <p className="text-sm text-[#CBBAC3]">
               No check-in logged for this date yet.
             </p>
           )}
@@ -343,15 +343,15 @@ export function InsightsView({ checkins }: { checkins: CheckinItem[] }) {
 
   if (loading) {
     return (
-      <div className="rounded-[24px] border border-[#EFE1E6] bg-white p-10 text-center text-sm text-[#7A6A72]">
-        Analyzing your logged cycle & wellness patterns...
+      <div className="rounded-[24px] border border-[#352936] bg-[#201922] p-10 text-center text-sm text-[#A894A0]">
+        Analyzing your logged cycle &amp; wellness patterns...
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+      <div className="rounded-xl border border-rose-500/30 bg-rose-950/50 px-4 py-3 text-sm text-rose-200">
         {error || 'Unable to load insights.'}
       </div>
     );
@@ -366,24 +366,22 @@ export function InsightsView({ checkins }: { checkins: CheckinItem[] }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-semibold text-[#2E262B]">
+        <h1 className="font-display text-3xl font-semibold text-[#F7EEF2]">
           Cycle &amp; Symptom Insights
         </h1>
-        <p className="mt-1 text-sm text-[#6E5F67]">
+        <p className="mt-1 text-sm text-[#CBBAC3]">
           Calculated directly from your {data.totalCheckins} check-ins and{' '}
           {data.totalPeriods} logged period records.
         </p>
       </div>
 
-      {/* Symptom Trends Interactive Chart + Frequent Symptoms */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Frequent Symptoms */}
-        <div className="lg:col-span-6 rounded-[24px] border border-[#EFE1E6] bg-white p-6">
-          <h2 className="font-display text-xl font-semibold text-[#2E262B] mb-4">
+        <div className="lg:col-span-6 rounded-[24px] border border-[#352936] bg-[#201922] p-6">
+          <h2 className="font-display text-xl font-semibold text-[#F7EEF2] mb-4">
             Frequently Logged Symptoms
           </h2>
           {data.frequentSymptoms.length === 0 ? (
-            <p className="text-sm text-[#6E5F67]">
+            <p className="text-sm text-[#CBBAC3]">
               Log a few daily check-ins to see your most frequent symptoms and severity mix.
             </p>
           ) : (
@@ -391,15 +389,15 @@ export function InsightsView({ checkins }: { checkins: CheckinItem[] }) {
               {data.frequentSymptoms.map((sym) => (
                 <div key={sym.key}>
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="font-semibold text-[#2E262B]">{sym.label}</span>
-                    <span className="text-[#7A6A72] tabular-nums">
+                    <span className="font-semibold text-[#F7EEF2]">{sym.label}</span>
+                    <span className="text-[#A894A0] tabular-nums">
                       {sym.count} logs ({sym.mild} mild · {sym.moderate} mod · {sym.severe} sev)
                     </span>
                   </div>
-                  <div className="h-3 rounded-full bg-[#FAF2F5] overflow-hidden flex">
+                  <div className="h-3 rounded-full bg-[#161117] overflow-hidden flex">
                     <div
                       style={{ width: `${(sym.mild / maxSymCount) * 100}%` }}
-                      className="bg-[#F8C8D6]"
+                      className="bg-[#F7B8CC]"
                       title={`Mild: ${sym.mild}`}
                     />
                     <div
@@ -419,14 +417,13 @@ export function InsightsView({ checkins }: { checkins: CheckinItem[] }) {
           )}
         </div>
 
-        {/* Symptom & Pain Trend SVG Chart */}
-        <div className="lg:col-span-6 rounded-[24px] border border-[#EFE1E6] bg-white p-6 flex flex-col justify-between">
+        <div className="lg:col-span-6 rounded-[24px] border border-[#352936] bg-[#201922] p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-xl font-semibold text-[#2E262B]">
+              <h2 className="font-display text-xl font-semibold text-[#F7EEF2]">
                 Recent Symptom &amp; Pain Trends
               </h2>
-              <span className="text-xs text-[#7A6A72]">
+              <span className="text-xs text-[#A894A0]">
                 {hoveredTrendIdx !== null && data.symptomTrends[hoveredTrendIdx]
                   ? `${data.symptomTrends[hoveredTrendIdx].date}: ${data.symptomTrends[hoveredTrendIdx].symptomCount} symptoms · pain ${data.symptomTrends[hoveredTrendIdx].painIntensity}/10`
                   : 'Hover bars for daily details'}
@@ -434,7 +431,7 @@ export function InsightsView({ checkins }: { checkins: CheckinItem[] }) {
             </div>
 
             {data.symptomTrends.length === 0 ? (
-              <p className="text-sm text-[#6E5F67]">
+              <p className="text-sm text-[#CBBAC3]">
                 Log daily check-ins to visualize symptom counts and pain intensity over time.
               </p>
             ) : (
@@ -458,7 +455,7 @@ export function InsightsView({ checkins }: { checkins: CheckinItem[] }) {
                           width={barW * 0.52}
                           height={Math.max(3, symH)}
                           rx={4}
-                          fill="#D96885"
+                          fill="#F7B8CC"
                           opacity={hoveredTrendIdx === idx ? 1 : 0.85}
                         />
                         <rect
@@ -467,7 +464,7 @@ export function InsightsView({ checkins }: { checkins: CheckinItem[] }) {
                           width={barW * 0.46}
                           height={Math.max(3, painH)}
                           rx={4}
-                          fill="#B6A6E8"
+                          fill="#CBBDF5"
                           opacity={hoveredTrendIdx === idx ? 1 : 0.85}
                         />
                         <text
@@ -475,7 +472,7 @@ export function InsightsView({ checkins }: { checkins: CheckinItem[] }) {
                           y={165}
                           textAnchor="middle"
                           fontSize="8"
-                          fill="#7A6A72"
+                          fill="#A894A0"
                         >
                           {pt.date.slice(5)}
                         </text>
@@ -483,12 +480,12 @@ export function InsightsView({ checkins }: { checkins: CheckinItem[] }) {
                     );
                   })}
                 </svg>
-                <div className="flex items-center gap-4 text-xs text-[#6E5F67] mt-1">
+                <div className="flex items-center gap-4 text-xs text-[#CBBAC3] mt-1">
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded bg-[#D96885]" /> Symptom count
+                    <span className="w-2.5 h-2.5 rounded bg-[#F7B8CC]" /> Symptom count
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded bg-[#B6A6E8]" /> Pain intensity (0–10)
+                    <span className="w-2.5 h-2.5 rounded bg-[#CBBDF5]" /> Pain intensity (0–10)
                   </span>
                 </div>
               </div>
@@ -497,23 +494,22 @@ export function InsightsView({ checkins }: { checkins: CheckinItem[] }) {
         </div>
       </div>
 
-      {/* Mood Patterns + Cycle Length & Duration History */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 rounded-[24px] border border-[#EFE1E6] bg-white p-6">
-          <h2 className="font-display text-xl font-semibold text-[#2E262B] mb-4">
+        <div className="lg:col-span-5 rounded-[24px] border border-[#352936] bg-[#201922] p-6">
+          <h2 className="font-display text-xl font-semibold text-[#F7EEF2] mb-4">
             Mood Patterns
           </h2>
           {data.moodPatterns.length === 0 ? (
-            <p className="text-sm text-[#6E5F67]">No mood entries logged yet.</p>
+            <p className="text-sm text-[#CBBAC3]">No mood entries logged yet.</p>
           ) : (
             <div className="space-y-3">
               {data.moodPatterns.map((m) => (
                 <div
                   key={m.mood}
-                  className="flex items-center justify-between py-2 border-b border-[#F4EAEE] last:border-b-0"
+                  className="flex items-center justify-between py-2 border-b border-[#322634] last:border-b-0"
                 >
-                  <span className="text-sm font-medium text-[#2E262B]">{m.mood}</span>
-                  <span className="text-xs font-mono font-semibold text-[#8F3954] tabular-nums">
+                  <span className="text-sm font-medium text-[#F7EEF2]">{m.mood}</span>
+                  <span className="text-xs font-mono font-semibold text-[#F7B8CC] tabular-nums">
                     {m.count} {m.count === 1 ? 'day' : 'days'}
                   </span>
                 </div>
@@ -522,32 +518,34 @@ export function InsightsView({ checkins }: { checkins: CheckinItem[] }) {
           )}
         </div>
 
-        <div className="lg:col-span-7 rounded-[24px] border border-[#EFE1E6] bg-white p-6">
-          <h2 className="font-display text-xl font-semibold text-[#2E262B] mb-4">
+        <div className="lg:col-span-7 rounded-[24px] border border-[#352936] bg-[#201922] p-6">
+          <h2 className="font-display text-xl font-semibold text-[#F7EEF2] mb-4">
             Cycle Length &amp; Period Duration History
           </h2>
           {data.cycleHistory.length === 0 ? (
-            <p className="text-sm text-[#6E5F67]">
+            <p className="text-sm text-[#CBBAC3]">
               Add period records on your dashboard to view cycle length &amp; duration trends.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs text-[#7A6A72] border-b border-[#F4EAEE]">
+                  <tr className="text-left text-xs text-[#A894A0] border-b border-[#322634]">
                     <th className="py-2 font-medium">Cycle start</th>
                     <th className="py-2 font-medium text-right">Cycle length</th>
                     <th className="py-2 font-medium text-right">Period duration</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F4EAEE]">
+                <tbody className="divide-y divide-[#322634]">
                   {data.cycleHistory.map((row) => (
                     <tr key={row.startDate}>
-                      <td className="py-2.5 tabular-nums font-medium">{row.startDate}</td>
-                      <td className="py-2.5 text-right tabular-nums">
+                      <td className="py-2.5 tabular-nums font-medium text-[#F7EEF2]">
+                        {row.startDate}
+                      </td>
+                      <td className="py-2.5 text-right tabular-nums text-[#CBBAC3]">
                         {row.cycleLength ? `${row.cycleLength} days` : 'Current / —'}
                       </td>
-                      <td className="py-2.5 text-right tabular-nums">
+                      <td className="py-2.5 text-right tabular-nums text-[#CBBAC3]">
                         {row.periodDuration ? `${row.periodDuration} days` : '—'}
                       </td>
                     </tr>
@@ -559,23 +557,22 @@ export function InsightsView({ checkins }: { checkins: CheckinItem[] }) {
         </div>
       </div>
 
-      {/* Monthly Summaries & Previous Check-ins */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 rounded-[24px] border border-[#EFE1E6] bg-white p-6">
-          <h2 className="font-display text-xl font-semibold text-[#2E262B] mb-4">
+        <div className="lg:col-span-6 rounded-[24px] border border-[#352936] bg-[#201922] p-6">
+          <h2 className="font-display text-xl font-semibold text-[#F7EEF2] mb-4">
             Monthly Summaries
           </h2>
           {data.monthlySummaries.length === 0 ? (
-            <p className="text-sm text-[#6E5F67]">No monthly summaries yet.</p>
+            <p className="text-sm text-[#CBBAC3]">No monthly summaries yet.</p>
           ) : (
-            <div className="divide-y divide-[#F4EAEE]">
+            <div className="divide-y divide-[#322634]">
               {data.monthlySummaries.map((m) => (
                 <div
                   key={m.month}
                   className="py-3 flex items-center justify-between text-sm"
                 >
-                  <span className="font-semibold tabular-nums">{m.month}</span>
-                  <div className="flex items-center gap-4 text-xs text-[#6E5F67] tabular-nums">
+                  <span className="font-semibold tabular-nums text-[#F7EEF2]">{m.month}</span>
+                  <div className="flex items-center gap-4 text-xs text-[#CBBAC3] tabular-nums">
                     <span>{m.checkinsCount} check-ins</span>
                     <span>{m.totalSymptoms} symptoms</span>
                     <span>Avg {m.avgWater} glasses</span>
@@ -586,26 +583,26 @@ export function InsightsView({ checkins }: { checkins: CheckinItem[] }) {
           )}
         </div>
 
-        <div className="lg:col-span-6 rounded-[24px] border border-[#EFE1E6] bg-white p-6">
-          <h2 className="font-display text-xl font-semibold text-[#2E262B] mb-4">
+        <div className="lg:col-span-6 rounded-[24px] border border-[#352936] bg-[#201922] p-6">
+          <h2 className="font-display text-xl font-semibold text-[#F7EEF2] mb-4">
             Previous Check-ins
           </h2>
           {checkins.length === 0 ? (
-            <p className="text-sm text-[#6E5F67]">No previous check-ins recorded yet.</p>
+            <p className="text-sm text-[#CBBAC3]">No previous check-ins recorded yet.</p>
           ) : (
             <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
               {checkins.slice(0, 10).map((ci) => (
                 <div
                   key={ci.id}
-                  className="pb-3 border-b border-[#F4EAEE] last:border-b-0"
+                  className="pb-3 border-b border-[#322634] last:border-b-0"
                 >
-                  <div className="flex items-center justify-between text-xs text-[#7A6A72] tabular-nums">
-                    <span className="font-semibold text-[#2E262B]">{ci.entryDate}</span>
+                  <div className="flex items-center justify-between text-xs text-[#A894A0] tabular-nums">
+                    <span className="font-semibold text-[#F7EEF2]">{ci.entryDate}</span>
                     <span>
                       {ci.overallMood || 'No mood'} · Flow: {ci.flowLevel || 'None'}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#5D4E56]">
+                  <p className="mt-1 text-xs text-[#CBBAC3]">
                     {ci.symptoms.length > 0
                       ? ci.symptoms
                           .map((s) => `${s.symptomLabel} (${s.severity})`)
@@ -619,7 +616,7 @@ export function InsightsView({ checkins }: { checkins: CheckinItem[] }) {
         </div>
       </div>
 
-      <p className="text-xs text-[#7A6A72]">{data.disclaimer}</p>
+      <p className="text-xs text-[#8D7B85]">{data.disclaimer}</p>
     </div>
   );
 }

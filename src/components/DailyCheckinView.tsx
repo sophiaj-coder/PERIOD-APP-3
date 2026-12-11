@@ -206,10 +206,10 @@ export function DailyCheckinView({
 
   function renderSymptomGroup(title: string, items: SymptomCatalogItem[]) {
     return (
-      <div className="rounded-[24px] border border-[#EFE1E6] bg-white p-6">
+      <div className="rounded-[24px] border border-[#352936] bg-[#201922] p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-display text-xl font-semibold text-[#2E262B]">{title}</h2>
-          <span className="text-xs text-[#7A6A72]">Optional · tap to select severity</span>
+          <h2 className="font-display text-xl font-semibold text-[#F7EEF2]">{title}</h2>
+          <span className="text-xs text-[#A894A0]">Optional · tap to select severity</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {items.map((item) => {
@@ -219,8 +219,8 @@ export function DailyCheckinView({
                 key={item.key}
                 className={`rounded-2xl border p-3 transition-colors ${
                   active
-                    ? 'border-[#D96885] bg-[#FFF6F9]'
-                    : 'border-[#EDE1E6] bg-[#FFFDFB] hover:border-[#D96885]/50'
+                    ? 'border-[#F7B8CC] bg-[#31212E]'
+                    : 'border-[#352936] bg-[#19131B] hover:border-[#F7B8CC]/45'
                 }`}
               >
                 <button
@@ -228,12 +228,12 @@ export function DailyCheckinView({
                   onClick={() => toggleSymptom(item)}
                   className="w-full flex items-center justify-between text-left min-h-[36px]"
                 >
-                  <span className="text-sm font-medium text-[#2E262B]">{item.label}</span>
+                  <span className="text-sm font-medium text-[#F7EEF2]">{item.label}</span>
                   <span
                     className={`w-5 h-5 rounded-md flex items-center justify-center border ${
                       active
                         ? 'bg-[#D96885] border-[#D96885] text-white'
-                        : 'border-[#D6C6CD] bg-white'
+                        : 'border-[#4B3A4D] bg-[#241B26]'
                     }`}
                   >
                     {active && <Check className="w-3.5 h-3.5" />}
@@ -251,9 +251,9 @@ export function DailyCheckinView({
                             ? sev === 'severe'
                               ? 'bg-[#C84E72] text-white'
                               : sev === 'moderate'
-                                ? 'bg-[#E58AA3] text-white'
-                                : 'bg-[#F8C8D6] text-[#5C2436]'
-                            : 'bg-white border border-[#EDE1E6] text-[#6E5F67]'
+                                ? 'bg-[#E58AA3] text-[#1A0F14]'
+                                : 'bg-[#F7B8CC] text-[#1A0F14]'
+                            : 'bg-[#201922] border border-[#3B2E3D] text-[#CBBAC3]'
                         }`}
                       >
                         {sev}
@@ -273,10 +273,10 @@ export function DailyCheckinView({
     <div className="space-y-6 pb-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-semibold text-[#2E262B]">
+          <h1 className="font-display text-3xl font-semibold text-[#F7EEF2]">
             Daily Symptom Check-in
           </h1>
-          <p className="mt-1 text-sm text-[#6E5F67]">
+          <p className="mt-1 text-sm text-[#CBBAC3]">
             Skip anything you want—every field is optional and saved only to your chosen date.
           </p>
         </div>
@@ -288,15 +288,15 @@ export function DailyCheckinView({
             value={selectedDate}
             max={todayISO}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="min-h-[44px] px-3.5 rounded-xl border border-[#E6D9DE] bg-white text-sm tabular-nums"
+            className="min-h-[44px] px-3.5 rounded-xl border border-[#3B2E3D] bg-[#201922] text-sm text-[#F7EEF2] tabular-nums"
           />
           <button
             type="button"
             onClick={() => setIsHiddenFromPartner((v) => !v)}
             className={`min-h-[44px] px-4 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap ${
               isHiddenFromPartner
-                ? 'border-violet-300 bg-violet-50 text-violet-900'
-                : 'border-[#E6D9DE] bg-white text-[#5D4E56]'
+                ? 'border-[#CBBDF5] bg-[#2A233D] text-[#E5DDFB]'
+                : 'border-[#3B2E3D] bg-[#201922] text-[#CBBAC3]'
             }`}
           >
             {isHiddenFromPartner ? (
@@ -315,26 +315,25 @@ export function DailyCheckinView({
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded-xl border border-rose-500/30 bg-rose-950/50 px-4 py-3 text-sm text-rose-200">
           {error}
         </div>
       )}
       {statusMessage && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/50 px-4 py-3 text-sm text-emerald-200">
           {statusMessage}
         </div>
       )}
 
       {loading ? (
-        <div className="rounded-[24px] border border-[#EFE1E6] bg-white p-10 text-center text-sm text-[#7A6A72]">
+        <div className="rounded-[24px] border border-[#352936] bg-[#201922] p-10 text-center text-sm text-[#A894A0]">
           Loading check-in for {selectedDate}...
         </div>
       ) : (
         <>
-          {/* Menstrual & Flow Section */}
-          <div className="rounded-[24px] border border-[#EFE1E6] bg-white p-6 space-y-6">
-            <h2 className="font-display text-xl font-semibold text-[#2E262B]">
-              Menstrual Flow & Comfort
+          <div className="rounded-[24px] border border-[#352936] bg-[#201922] p-6 space-y-6">
+            <h2 className="font-display text-xl font-semibold text-[#F7EEF2]">
+              Menstrual Flow &amp; Comfort
             </h2>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -344,7 +343,7 @@ export function DailyCheckinView({
 
               <div className="lg:col-span-7 space-y-4">
                 <div>
-                  <p className="text-xs font-semibold text-[#5D4E56] mb-2">
+                  <p className="text-xs font-semibold text-[#CBBAC3] mb-2">
                     Flow level (updates abstract liquid wave)
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -367,7 +366,7 @@ export function DailyCheckinView({
                         className={`min-h-[40px] px-4 rounded-xl border text-xs font-semibold transition-colors ${
                           flowLevel === opt.id
                             ? 'border-[#D96885] bg-[#D96885] text-white'
-                            : 'border-[#E6D9DE] bg-white text-[#5D4E56] hover:bg-[#FFF6F8]'
+                            : 'border-[#3B2E3D] bg-[#19131B] text-[#CBBAC3] hover:bg-[#2A202D]'
                         }`}
                       >
                         {opt.label}
@@ -377,8 +376,8 @@ export function DailyCheckinView({
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold text-[#5D4E56] mb-2">
-                    Bleeding intensity & spotting
+                  <p className="text-xs font-semibold text-[#CBBAC3] mb-2">
+                    Bleeding intensity &amp; spotting
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {['none', 'spotting', 'light', 'medium', 'heavy'].map((lvl) => (
@@ -390,8 +389,8 @@ export function DailyCheckinView({
                         }
                         className={`min-h-[38px] px-3.5 rounded-xl border text-xs font-medium capitalize ${
                           bleedingIntensity === lvl
-                            ? 'border-[#D96885] bg-[#FDE8EF] text-[#8F3954]'
-                            : 'border-[#E6D9DE] bg-white text-[#6E5F67]'
+                            ? 'border-[#F7B8CC] bg-[#36222E] text-[#F7B8CC]'
+                            : 'border-[#3B2E3D] bg-[#19131B] text-[#A894A0]'
                         }`}
                       >
                         {lvl}
@@ -402,10 +401,10 @@ export function DailyCheckinView({
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-semibold text-[#5D4E56]">
+                    <span className="text-xs font-semibold text-[#CBBAC3]">
                       Pain intensity (0–10)
                     </span>
-                    <span className="text-xs font-mono font-semibold text-[#B84967] tabular-nums">
+                    <span className="text-xs font-mono font-semibold text-[#F7B8CC] tabular-nums">
                       {painIntensity === null ? 'Skipped' : `${painIntensity} / 10`}
                     </span>
                   </div>
@@ -415,7 +414,7 @@ export function DailyCheckinView({
                     max={10}
                     value={painIntensity ?? 0}
                     onChange={(e) => setPainIntensity(Number(e.target.value))}
-                    className="w-full accent-[#D96885]"
+                    className="w-full accent-[#F7B8CC]"
                   />
                 </div>
               </div>
@@ -425,14 +424,13 @@ export function DailyCheckinView({
           {renderSymptomGroup('Physical Symptoms', PHYSICAL_SYMPTOMS)}
           {renderSymptomGroup('Emotional Symptoms', EMOTIONAL_SYMPTOMS)}
 
-          {/* Wellness & Personal Notes */}
-          <div className="rounded-[24px] border border-[#EFE1E6] bg-white p-6 space-y-5">
-            <h2 className="font-display text-xl font-semibold text-[#2E262B]">
-              Daily Wellness & Mood
+          <div className="rounded-[24px] border border-[#352936] bg-[#201922] p-6 space-y-5">
+            <h2 className="font-display text-xl font-semibold text-[#F7EEF2]">
+              Daily Wellness &amp; Mood
             </h2>
 
             <div>
-              <p className="text-xs font-semibold text-[#5D4E56] mb-2">Overall mood</p>
+              <p className="text-xs font-semibold text-[#CBBAC3] mb-2">Overall mood</p>
               <div className="flex flex-wrap gap-2">
                 {MOOD_OPTIONS.map((m) => (
                   <button
@@ -441,8 +439,8 @@ export function DailyCheckinView({
                     onClick={() => setOverallMood(overallMood === m ? '' : m)}
                     className={`min-h-[40px] px-3.5 rounded-xl border text-xs font-semibold transition-colors ${
                       overallMood === m
-                        ? 'border-[#D96885] bg-[#FDE8EF] text-[#8F3954]'
-                        : 'border-[#E6D9DE] bg-white text-[#5D4E56]'
+                        ? 'border-[#F7B8CC] bg-[#36222E] text-[#F7B8CC]'
+                        : 'border-[#3B2E3D] bg-[#19131B] text-[#CBBAC3]'
                     }`}
                   >
                     {m}
@@ -453,13 +451,13 @@ export function DailyCheckinView({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#5D4E56] mb-1.5">
+                <label className="block text-xs font-semibold text-[#CBBAC3] mb-1.5">
                   Sleep quality
                 </label>
                 <select
                   value={sleepQuality}
                   onChange={(e) => setSleepQuality(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E6D9DE] bg-white text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2]"
                 >
                   <option value="">Skip</option>
                   <option value="poor">Poor</option>
@@ -470,24 +468,24 @@ export function DailyCheckinView({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#5D4E56] mb-1.5">
+                <label className="block text-xs font-semibold text-[#CBBAC3] mb-1.5">
                   Water intake (glasses)
                 </label>
                 <div className="flex items-center gap-2 min-h-[44px]">
                   <button
                     type="button"
                     onClick={() => setWaterIntake((v) => Math.max(0, v - 1))}
-                    className="w-11 h-11 rounded-xl border border-[#E6D9DE] bg-white text-base font-semibold"
+                    className="w-11 h-11 rounded-xl border border-[#3B2E3D] bg-[#19131B] text-base font-semibold text-[#F7EEF2]"
                   >
                     -
                   </button>
-                  <span className="flex-1 text-center font-mono text-sm font-semibold tabular-nums">
+                  <span className="flex-1 text-center font-mono text-sm font-semibold tabular-nums text-[#A3CCF0]">
                     {waterIntake} glasses
                   </span>
                   <button
                     type="button"
                     onClick={() => setWaterIntake((v) => Math.min(16, v + 1))}
-                    className="w-11 h-11 rounded-xl border border-[#E6D9DE] bg-white text-base font-semibold"
+                    className="w-11 h-11 rounded-xl border border-[#3B2E3D] bg-[#19131B] text-base font-semibold text-[#F7EEF2]"
                   >
                     +
                   </button>
@@ -495,13 +493,13 @@ export function DailyCheckinView({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#5D4E56] mb-1.5">
+                <label className="block text-xs font-semibold text-[#CBBAC3] mb-1.5">
                   Energy level
                 </label>
                 <select
                   value={energyLevel}
                   onChange={(e) => setEnergyLevel(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E6D9DE] bg-white text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2]"
                 >
                   <option value="">Skip</option>
                   <option value="low">Low</option>
@@ -511,13 +509,13 @@ export function DailyCheckinView({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#5D4E56] mb-1.5">
+                <label className="block text-xs font-semibold text-[#CBBAC3] mb-1.5">
                   Physical activity
                 </label>
                 <select
                   value={physicalActivity}
                   onChange={(e) => setPhysicalActivity(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E6D9DE] bg-white text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2]"
                 >
                   <option value="">Skip</option>
                   <option value="rest">Rest day</option>
@@ -529,7 +527,7 @@ export function DailyCheckinView({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#5D4E56] mb-1.5">
+              <label className="block text-xs font-semibold text-[#CBBAC3] mb-1.5">
                 Appetite
               </label>
               <div className="flex flex-wrap gap-2">
@@ -546,8 +544,8 @@ export function DailyCheckinView({
                     onClick={() => setAppetite(opt.id)}
                     className={`min-h-[38px] px-3.5 rounded-xl border text-xs font-semibold ${
                       appetite === opt.id
-                        ? 'border-[#D96885] bg-[#FDE8EF] text-[#8F3954]'
-                        : 'border-[#E6D9DE] bg-white text-[#6E5F67]'
+                        ? 'border-[#F7B8CC] bg-[#36222E] text-[#F7B8CC]'
+                        : 'border-[#3B2E3D] bg-[#19131B] text-[#A894A0]'
                     }`}
                   >
                     {opt.label}
@@ -560,11 +558,11 @@ export function DailyCheckinView({
               <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="personal-notes"
-                  className="text-xs font-semibold text-[#5D4E56]"
+                  className="text-xs font-semibold text-[#CBBAC3]"
                 >
                   Personal diary notes
                 </label>
-                <span className="flex items-center gap-1 text-xs text-[#7A6A72]">
+                <span className="flex items-center gap-1 text-xs text-[#A894A0]">
                   <Lock className="w-3.5 h-3.5" />
                   Private — never shared automatically
                 </span>
@@ -575,7 +573,7 @@ export function DailyCheckinView({
                 value={personalNotes}
                 onChange={(e) => setPersonalNotes(e.target.value)}
                 placeholder="Write anything on your mind today..."
-                className="w-full p-3.5 rounded-xl border border-[#E6D9DE] bg-[#FFFDFB] text-sm text-[#2E262B] focus:outline-none focus:ring-2 focus:ring-[#D96885]/40"
+                className="w-full p-3.5 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2] placeholder:text-[#75646E] focus:outline-none focus:ring-2 focus:ring-[#F7B8CC]/40"
               />
             </div>
           </div>
@@ -586,7 +584,7 @@ export function DailyCheckinView({
                 type="button"
                 disabled={saving}
                 onClick={handleDelete}
-                className="min-h-[44px] px-4 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-sm font-semibold text-rose-700 flex items-center gap-2"
+                className="min-h-[44px] px-4 rounded-xl border border-rose-500/30 bg-rose-950/40 hover:bg-rose-950/70 text-sm font-semibold text-rose-200 flex items-center gap-2"
               >
                 <Trash2 className="w-4 h-4" />
                 Delete this day&apos;s record

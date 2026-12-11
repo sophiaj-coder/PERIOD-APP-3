@@ -109,35 +109,52 @@ export function AuthScreen({
   }
 
   return (
-    <div className="min-h-screen bg-[#FFFDFB] flex items-center justify-center p-4 md:p-8">
-      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-[28px] overflow-hidden border border-[#F0E1E6] bg-white shadow-[0_24px_60px_-24px_rgba(160,94,114,0.18)]">
+    <div className="min-h-screen bg-[#161117] flex items-center justify-center p-4 md:p-8">
+      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-[28px] overflow-hidden border border-[#352936] bg-[#201922] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)]">
         {/* Editorial Welcome Panel */}
-        <div className="lg:col-span-6 bg-gradient-to-br from-[#FDE8EF] via-[#FFF9F2] to-[#EFEAFF] p-8 md:p-10 flex flex-col justify-between">
+        <div className="lg:col-span-6 bg-gradient-to-br from-[#2B1D28] via-[#221A26] to-[#1C2230] p-8 md:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#352936]">
           <div>
             <div className="flex items-center gap-3">
               <CatLogoMark className="w-10 h-10" />
-              <span className="font-display text-2xl font-bold tracking-tight text-[#2E262B]">
+              <span className="font-display text-2xl font-bold tracking-tight text-[#F7EEF2]">
                 PURRiod
               </span>
             </div>
-            <h1 className="mt-8 font-display text-3xl md:text-4xl font-semibold text-[#2E262B] leading-tight">
+            <h1 className="mt-8 font-display text-3xl md:text-4xl font-semibold text-[#F7EEF2] leading-tight">
               Understand your cycle. Feel understood. Stay loved.
             </h1>
-            <p className="mt-4 text-base text-[#5D4E56] leading-relaxed">
+            <p className="mt-4 text-base text-[#CBBAC3] leading-relaxed">
               A gentle cat-themed menstrual wellness diary with thoughtful cycle tracking,
               daily symptom check-ins, and privacy-first partner care.
             </p>
           </div>
 
-          <div className="mt-8 rounded-2xl overflow-hidden border border-white/80 bg-white/90 aspect-[4/3]">
-            <CatArtwork
-              src={PARTNER_LOVE_CAT_IMAGE}
-              alt="Two affectionate pastel kittens sitting together with tiny love notes"
-              fallbackTitle="PURRiod Companions"
-            />
+          <div className="mt-8 rounded-2xl border border-[#3D2E3F] bg-[#1A141C]/80 p-5 space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl overflow-hidden border border-[#49374B] shrink-0">
+                <CatArtwork
+                  src={PARTNER_LOVE_CAT_IMAGE}
+                  alt="PURRiod pastel kittens"
+                  fallbackTitle="PURRiod"
+                />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-[#F7EEF2]">
+                  Your gentle cycle &amp; care diary
+                </p>
+                <p className="text-xs text-[#A894A0]">
+                  Designed for clarity, calm, and complete privacy
+                </p>
+              </div>
+            </div>
+            <ul className="space-y-1.5 text-xs text-[#CBBAC3] pt-2 border-t border-[#322634]">
+              <li>Four-phase cycle estimates &amp; period history</li>
+              <li>Categorized daily symptom &amp; flow check-ins</li>
+              <li>Single-use partner invites with instant privacy toggles</li>
+            </ul>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6E5F67]">
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#A894A0]">
             <span>Private personal diary</span>
             <span aria-hidden="true">·</span>
             <span>Consent-first partner sharing</span>
@@ -147,8 +164,8 @@ export function AuthScreen({
         </div>
 
         {/* Auth Form Panel */}
-        <div className="lg:col-span-6 p-8 md:p-10 flex flex-col justify-center">
-          <div className="flex items-center gap-1 p-1 bg-[#F9F1F4] rounded-xl mb-6">
+        <div className="lg:col-span-6 p-8 md:p-10 flex flex-col justify-center bg-[#201922]">
+          <div className="flex items-center gap-1 p-1 bg-[#161117] rounded-xl mb-6 border border-[#322634]">
             <button
               type="button"
               onClick={() => {
@@ -157,8 +174,8 @@ export function AuthScreen({
               }}
               className={`flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${
                 mode === 'login'
-                  ? 'bg-white text-[#2E262B] shadow-sm'
-                  : 'text-[#6E5F67] hover:text-[#2E262B]'
+                  ? 'bg-[#2C222F] text-[#F7EEF2]'
+                  : 'text-[#A894A0] hover:text-[#F7EEF2]'
               }`}
             >
               Sign in
@@ -171,21 +188,21 @@ export function AuthScreen({
               }}
               className={`flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${
                 mode === 'signup'
-                  ? 'bg-white text-[#2E262B] shadow-sm'
-                  : 'text-[#6E5F67] hover:text-[#2E262B]'
+                  ? 'bg-[#2C222F] text-[#F7EEF2]'
+                  : 'text-[#A894A0] hover:text-[#F7EEF2]'
               }`}
             >
               Create account
             </button>
           </div>
 
-          <h2 className="font-display text-2xl font-semibold text-[#2E262B]">
+          <h2 className="font-display text-2xl font-semibold text-[#F7EEF2]">
             {mode === 'login' && 'Welcome back'}
             {mode === 'signup' && 'Start your wellness diary'}
             {mode === 'forgot' && 'Reset your password'}
             {mode === 'reset' && 'Choose a new password'}
           </h2>
-          <p className="mt-1 text-sm text-[#6E5F67]">
+          <p className="mt-1 text-sm text-[#CBBAC3]">
             {mode === 'login' && 'Sign in to access your cycle tracker or partner dashboard.'}
             {mode === 'signup' && 'Choose whether you are tracking your cycle or joining as a partner.'}
             {mode === 'forgot' && 'Enter your email address to receive a password reset code.'}
@@ -195,17 +212,17 @@ export function AuthScreen({
           {error && (
             <div
               role="alert"
-              className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+              className="mt-4 rounded-xl border border-rose-500/30 bg-rose-950/50 px-4 py-3 text-sm text-rose-200"
             >
               {error}
             </div>
           )}
 
           {infoMessage && (
-            <div className="mt-4 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">
+            <div className="mt-4 rounded-xl border border-[#CBBDF5]/30 bg-[#272138] px-4 py-3 text-sm text-[#E2DAFA]">
               <p>{infoMessage}</p>
               {generatedResetCode && (
-                <p className="mt-2 font-mono text-xs bg-white/80 rounded-lg px-2.5 py-1.5 border border-violet-200 break-all">
+                <p className="mt-2 font-mono text-xs bg-[#161117] rounded-lg px-2.5 py-1.5 border border-[#44385D] break-all">
                   Reset code: {generatedResetCode}
                 </p>
               )}
@@ -216,7 +233,7 @@ export function AuthScreen({
             {mode === 'signup' && (
               <>
                 <div>
-                  <label className="block text-xs font-semibold text-[#5D4E56] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#CBBAC3] mb-1.5">
                     Account experience
                   </label>
                   <div className="grid grid-cols-2 gap-3">
@@ -225,15 +242,15 @@ export function AuthScreen({
                       onClick={() => setRole('girl')}
                       className={`flex flex-col items-start p-3 rounded-xl border text-left transition-colors ${
                         role === 'girl'
-                          ? 'border-[#D96885] bg-[#FDE8EF]/60 text-[#2E262B]'
-                          : 'border-[#EDE1E6] bg-white text-[#6E5F67] hover:border-[#D96885]/50'
+                          ? 'border-[#F7B8CC] bg-[#36222E] text-[#F7EEF2]'
+                          : 'border-[#372B39] bg-[#1A141C] text-[#A894A0] hover:border-[#F7B8CC]/50'
                       }`}
                     >
                       <span className="flex items-center gap-1.5 text-sm font-semibold">
-                        <Sparkles className="w-4 h-4 text-[#D96885]" />
+                        <Sparkles className="w-4 h-4 text-[#F7B8CC]" />
                         Girl account
                       </span>
-                      <span className="mt-0.5 text-xs text-[#6E5F67]">
+                      <span className="mt-0.5 text-xs text-[#A894A0]">
                         Cycle tracker & diary
                       </span>
                     </button>
@@ -242,15 +259,15 @@ export function AuthScreen({
                       onClick={() => setRole('partner')}
                       className={`flex flex-col items-start p-3 rounded-xl border text-left transition-colors ${
                         role === 'partner'
-                          ? 'border-[#5D8BB5] bg-[#E8F3FC]/70 text-[#2E262B]'
-                          : 'border-[#EDE1E6] bg-white text-[#6E5F67] hover:border-[#5D8BB5]/50'
+                          ? 'border-[#A3CCF0] bg-[#1E2A38] text-[#EEF4FA]'
+                          : 'border-[#372B39] bg-[#1A141C] text-[#A894A0] hover:border-[#A3CCF0]/50'
                       }`}
                     >
                       <span className="flex items-center gap-1.5 text-sm font-semibold">
-                        <Heart className="w-4 h-4 text-[#5D8BB5]" />
+                        <Heart className="w-4 h-4 text-[#A3CCF0]" />
                         Partner account
                       </span>
-                      <span className="mt-0.5 text-xs text-[#6E5F67]">
+                      <span className="mt-0.5 text-xs text-[#A894A0]">
                         Care & shared updates
                       </span>
                     </button>
@@ -260,12 +277,12 @@ export function AuthScreen({
                 <div>
                   <label
                     htmlFor="auth-name"
-                    className="block text-xs font-semibold text-[#5D4E56] mb-1.5"
+                    className="block text-xs font-semibold text-[#CBBAC3] mb-1.5"
                   >
                     Your name
                   </label>
                   <div className="relative">
-                    <UserRound className="w-4 h-4 text-[#9B8A93] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <UserRound className="w-4 h-4 text-[#9D8A94] absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       id="auth-name"
                       type="text"
@@ -273,7 +290,7 @@ export function AuthScreen({
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder={role === 'girl' ? 'e.g. Maya' : 'e.g. Leo'}
-                      className="w-full min-h-[44px] pl-10 pr-4 rounded-xl border border-[#E6D9DE] bg-[#FFFDFB] text-sm text-[#2E262B] focus:outline-none focus:ring-2 focus:ring-[#D96885]/40 focus:border-[#D96885]"
+                      className="w-full min-h-[44px] pl-10 pr-4 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2] placeholder:text-[#75646E] focus:outline-none focus:ring-2 focus:ring-[#F7B8CC]/40 focus:border-[#F7B8CC]"
                     />
                   </div>
                 </div>
@@ -284,12 +301,12 @@ export function AuthScreen({
               <div>
                 <label
                   htmlFor="auth-email"
-                  className="block text-xs font-semibold text-[#5D4E56] mb-1.5"
+                  className="block text-xs font-semibold text-[#CBBAC3] mb-1.5"
                 >
                   Email address
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-[#9B8A93] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-4 h-4 text-[#9D8A94] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     id="auth-email"
                     type="email"
@@ -297,7 +314,7 @@ export function AuthScreen({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full min-h-[44px] pl-10 pr-4 rounded-xl border border-[#E6D9DE] bg-[#FFFDFB] text-sm text-[#2E262B] focus:outline-none focus:ring-2 focus:ring-[#D96885]/40 focus:border-[#D96885]"
+                    className="w-full min-h-[44px] pl-10 pr-4 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2] placeholder:text-[#75646E] focus:outline-none focus:ring-2 focus:ring-[#F7B8CC]/40 focus:border-[#F7B8CC]"
                   />
                 </div>
               </div>
@@ -307,7 +324,7 @@ export function AuthScreen({
               <div>
                 <label
                   htmlFor="auth-reset-code"
-                  className="block text-xs font-semibold text-[#5D4E56] mb-1.5"
+                  className="block text-xs font-semibold text-[#CBBAC3] mb-1.5"
                 >
                   Reset code
                 </label>
@@ -318,7 +335,7 @@ export function AuthScreen({
                   value={resetToken}
                   onChange={(e) => setResetToken(e.target.value)}
                   placeholder="Paste reset code"
-                  className="w-full min-h-[44px] px-4 rounded-xl border border-[#E6D9DE] bg-[#FFFDFB] font-mono text-xs text-[#2E262B] focus:outline-none focus:ring-2 focus:ring-[#D96885]/40 focus:border-[#D96885]"
+                  className="w-full min-h-[44px] px-4 rounded-xl border border-[#3B2E3D] bg-[#161117] font-mono text-xs text-[#F7EEF2] focus:outline-none focus:ring-2 focus:ring-[#F7B8CC]/40 focus:border-[#F7B8CC]"
                 />
               </div>
             )}
@@ -328,7 +345,7 @@ export function AuthScreen({
                 <div className="flex items-center justify-between mb-1.5">
                   <label
                     htmlFor="auth-password"
-                    className="block text-xs font-semibold text-[#5D4E56]"
+                    className="block text-xs font-semibold text-[#CBBAC3]"
                   >
                     {mode === 'reset' ? 'New password' : 'Password'}
                   </label>
@@ -339,14 +356,14 @@ export function AuthScreen({
                         setMode('forgot');
                         setError(null);
                       }}
-                      className="text-xs font-medium text-[#B84967] hover:underline"
+                      className="text-xs font-medium text-[#F7B8CC] hover:underline"
                     >
                       Forgot password?
                     </button>
                   )}
                 </div>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-[#9B8A93] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-[#9D8A94] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     id="auth-password"
                     type="password"
@@ -355,7 +372,7 @@ export function AuthScreen({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="At least 8 characters"
-                    className="w-full min-h-[44px] pl-10 pr-4 rounded-xl border border-[#E6D9DE] bg-[#FFFDFB] text-sm text-[#2E262B] focus:outline-none focus:ring-2 focus:ring-[#D96885]/40 focus:border-[#D96885]"
+                    className="w-full min-h-[44px] pl-10 pr-4 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2] placeholder:text-[#75646E] focus:outline-none focus:ring-2 focus:ring-[#F7B8CC]/40 focus:border-[#F7B8CC]"
                   />
                 </div>
               </div>
@@ -384,7 +401,7 @@ export function AuthScreen({
                   setMode('login');
                   setError(null);
                 }}
-                className="w-full py-2 text-xs font-medium text-[#6E5F67] hover:text-[#2E262B]"
+                className="w-full py-2 text-xs font-medium text-[#A894A0] hover:text-[#F7EEF2]"
               >
                 Back to sign in
               </button>
@@ -393,17 +410,17 @@ export function AuthScreen({
 
           {(mode === 'login' || mode === 'signup') && (
             <>
-              <div className="my-5 flex items-center gap-3 text-xs text-[#9B8A93]">
-                <div className="h-px flex-1 bg-[#EFE3E6]" />
+              <div className="my-5 flex items-center gap-3 text-xs text-[#8D7B85]">
+                <div className="h-px flex-1 bg-[#352936]" />
                 <span>or continue with</span>
-                <div className="h-px flex-1 bg-[#EFE3E6]" />
+                <div className="h-px flex-1 bg-[#352936]" />
               </div>
 
               <button
                 type="button"
                 disabled={loading}
                 onClick={handleGoogle}
-                className="w-full min-h-[44px] rounded-xl border border-[#E6D9DE] bg-white hover:bg-[#FFF8FA] text-sm font-semibold text-[#2E262B] transition-colors flex items-center justify-center gap-2.5"
+                className="w-full min-h-[44px] rounded-xl border border-[#3B2E3D] bg-[#1A141C] hover:bg-[#2A212D] text-sm font-semibold text-[#F7EEF2] transition-colors flex items-center justify-center gap-2.5"
               >
                 <svg viewBox="0 0 24 24" className="w-4 h-4" aria-hidden="true">
                   <path
@@ -479,37 +496,37 @@ export function OnboardingFlow({
   }
 
   return (
-    <div className="min-h-screen bg-[#FFFDFB] flex items-center justify-center p-4 md:p-8">
-      <div className="w-full max-w-2xl rounded-[28px] border border-[#F0E1E6] bg-white p-8 md:p-10 shadow-[0_24px_60px_-24px_rgba(160,94,114,0.16)]">
+    <div className="min-h-screen bg-[#161117] flex items-center justify-center p-4 md:p-8">
+      <div className="w-full max-w-2xl rounded-[28px] border border-[#352936] bg-[#201922] p-8 md:p-10 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <CatLogoMark className="w-8 h-8" />
-            <span className="font-display text-xl font-bold text-[#2E262B]">PURRiod</span>
+            <span className="font-display text-xl font-bold text-[#F7EEF2]">PURRiod</span>
           </div>
-          <span className="text-xs font-medium text-[#7A6A72] tabular-nums">
+          <span className="text-xs font-medium text-[#A894A0] tabular-nums">
             Step {step} of 2
           </span>
         </div>
 
         {error && (
-          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-950/50 px-4 py-3 text-sm text-rose-200">
             {error}
           </div>
         )}
 
         {step === 1 ? (
           <div className="mt-6">
-            <h1 className="font-display text-3xl font-semibold text-[#2E262B]">
+            <h1 className="font-display text-3xl font-semibold text-[#F7EEF2]">
               Welcome! How will you use PURRiod?
             </h1>
-            <p className="mt-2 text-sm text-[#6E5F67]">
+            <p className="mt-2 text-sm text-[#CBBAC3]">
               Each experience is tailored for privacy, comfort, and thoughtful care.
             </p>
 
             <div className="mt-6">
               <label
                 htmlFor="onboard-name"
-                className="block text-xs font-semibold text-[#5D4E56] mb-1.5"
+                className="block text-xs font-semibold text-[#CBBAC3] mb-1.5"
               >
                 Preferred name
               </label>
@@ -518,7 +535,7 @@ export function OnboardingFlow({
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="w-full min-h-[44px] px-4 rounded-xl border border-[#E6D9DE] bg-[#FFFDFB] text-sm text-[#2E262B] focus:outline-none focus:ring-2 focus:ring-[#D96885]/40"
+                className="w-full min-h-[44px] px-4 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2] focus:outline-none focus:ring-2 focus:ring-[#F7B8CC]/40"
               />
             </div>
 
@@ -528,14 +545,14 @@ export function OnboardingFlow({
                 onClick={() => setRole('girl')}
                 className={`p-5 rounded-2xl border text-left transition-all ${
                   role === 'girl'
-                    ? 'border-[#D96885] bg-[#FDE8EF]/60'
-                    : 'border-[#EDE1E6] bg-white hover:border-[#D96885]/40'
+                    ? 'border-[#F7B8CC] bg-[#33212D]'
+                    : 'border-[#372B39] bg-[#1A141C] hover:border-[#F7B8CC]/40'
                 }`}
               >
-                <p className="font-display text-lg font-semibold text-[#2E262B]">
+                <p className="font-display text-lg font-semibold text-[#F7EEF2]">
                   Girl Account
                 </p>
-                <p className="mt-1.5 text-sm text-[#6E5F67] leading-relaxed">
+                <p className="mt-1.5 text-sm text-[#CBBAC3] leading-relaxed">
                   Track your menstrual phases, log daily symptoms, explore insights, and decide
                   exactly what to share.
                 </p>
@@ -546,14 +563,14 @@ export function OnboardingFlow({
                 onClick={() => setRole('partner')}
                 className={`p-5 rounded-2xl border text-left transition-all ${
                   role === 'partner'
-                    ? 'border-[#5D8BB5] bg-[#E8F3FC]/70'
-                    : 'border-[#EDE1E6] bg-white hover:border-[#5D8BB5]/40'
+                    ? 'border-[#A3CCF0] bg-[#1D2835]'
+                    : 'border-[#372B39] bg-[#1A141C] hover:border-[#A3CCF0]/40'
                 }`}
               >
-                <p className="font-display text-lg font-semibold text-[#2E262B]">
+                <p className="font-display text-lg font-semibold text-[#EEF4FA]">
                   Partner Account
                 </p>
-                <p className="mt-1.5 text-sm text-[#6E5F67] leading-relaxed">
+                <p className="mt-1.5 text-sm text-[#B5C4D4] leading-relaxed">
                   Connect using her invitation code to understand her cycle, view shared updates,
                   and send love notes.
                 </p>
@@ -574,10 +591,10 @@ export function OnboardingFlow({
           <form onSubmit={handleFinish} className="mt-6">
             {role === 'girl' ? (
               <>
-                <h1 className="font-display text-3xl font-semibold text-[#2E262B]">
+                <h1 className="font-display text-3xl font-semibold text-[#F7EEF2]">
                   Tell us about your recent cycle
                 </h1>
-                <p className="mt-2 text-sm text-[#6E5F67]">
+                <p className="mt-2 text-sm text-[#CBBAC3]">
                   You can skip any date or adjust these estimates anytime later.
                 </p>
 
@@ -585,7 +602,7 @@ export function OnboardingFlow({
                   <div>
                     <label
                       htmlFor="onboard-start"
-                      className="block text-xs font-semibold text-[#5D4E56] mb-1.5"
+                      className="block text-xs font-semibold text-[#CBBAC3] mb-1.5"
                     >
                       Last period start date
                     </label>
@@ -594,13 +611,13 @@ export function OnboardingFlow({
                       type="date"
                       value={lastStart}
                       onChange={(e) => setLastStart(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6D9DE] bg-[#FFFDFB] text-sm tabular-nums"
+                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2] tabular-nums"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="onboard-end"
-                      className="block text-xs font-semibold text-[#5D4E56] mb-1.5"
+                      className="block text-xs font-semibold text-[#CBBAC3] mb-1.5"
                     >
                       Last period end date (optional)
                     </label>
@@ -609,13 +626,13 @@ export function OnboardingFlow({
                       type="date"
                       value={lastEnd}
                       onChange={(e) => setLastEnd(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6D9DE] bg-[#FFFDFB] text-sm tabular-nums"
+                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2] tabular-nums"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="onboard-clen"
-                      className="block text-xs font-semibold text-[#5D4E56] mb-1.5"
+                      className="block text-xs font-semibold text-[#CBBAC3] mb-1.5"
                     >
                       Average cycle length (days)
                     </label>
@@ -626,13 +643,13 @@ export function OnboardingFlow({
                       max={55}
                       value={cycleLength}
                       onChange={(e) => setCycleLength(Number(e.target.value))}
-                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6D9DE] bg-[#FFFDFB] text-sm tabular-nums"
+                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2] tabular-nums"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="onboard-pdur"
-                      className="block text-xs font-semibold text-[#5D4E56] mb-1.5"
+                      className="block text-xs font-semibold text-[#CBBAC3] mb-1.5"
                     >
                       Average period duration (days)
                     </label>
@@ -643,13 +660,13 @@ export function OnboardingFlow({
                       max={14}
                       value={periodDuration}
                       onChange={(e) => setPeriodDuration(Number(e.target.value))}
-                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6D9DE] bg-[#FFFDFB] text-sm tabular-nums"
+                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2] tabular-nums"
                     />
                   </div>
                 </div>
 
                 <div className="mt-4">
-                  <label className="block text-xs font-semibold text-[#5D4E56] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#CBBAC3] mb-1.5">
                     Cycle regularity
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -668,8 +685,8 @@ export function OnboardingFlow({
                         }
                         className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-semibold transition-colors ${
                           regularity === opt.id
-                            ? 'border-[#D96885] bg-[#FDE8EF] text-[#2E262B]'
-                            : 'border-[#EDE1E6] bg-white text-[#6E5F67]'
+                            ? 'border-[#F7B8CC] bg-[#36222E] text-[#F7EEF2]'
+                            : 'border-[#372B39] bg-[#1A141C] text-[#A894A0]'
                         }`}
                       >
                         {opt.label}
@@ -680,10 +697,10 @@ export function OnboardingFlow({
               </>
             ) : (
               <>
-                <h1 className="font-display text-3xl font-semibold text-[#2E262B]">
+                <h1 className="font-display text-3xl font-semibold text-[#EEF4FA]">
                   Ready to connect with care
                 </h1>
-                <p className="mt-2 text-sm text-[#6E5F67] leading-relaxed">
+                <p className="mt-2 text-sm text-[#B5C4D4] leading-relaxed">
                   Once inside your Partner Dashboard, enter the single-use invitation code
                   she shares with you from her Partner Mode tab. You will only see what she
                   explicitly chooses to share.
@@ -695,7 +712,7 @@ export function OnboardingFlow({
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="min-h-[44px] px-4 rounded-xl text-sm font-medium text-[#6E5F67] hover:text-[#2E262B]"
+                className="min-h-[44px] px-4 rounded-xl text-sm font-medium text-[#A894A0] hover:text-[#F7EEF2]"
               >
                 Back
               </button>

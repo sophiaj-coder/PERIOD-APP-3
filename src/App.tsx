@@ -124,8 +124,30 @@ export default function App() {
     let ws: WebSocket | null = null;
     let closed = false;
     let pingTimer: ReturnType<typeof setInterval> | null = null;
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
 
-    async function connectWs() {
+    function startPolling() {
+      if (pollTimer || closed) return;
+      pollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          setWsSignal((s) => s + 1);
+        }
+      }, 25000);
+    }
+
+    async function connectRealtime() {
+      try {
+        const health = await apiFetch<{ ok: boolean; realtime?: boolean }>('/api/health');
+        if (closed) return;
+        if (health.realtime === false) {
+          startPolling();
+          return;
+        }
+      } catch {
+        if (!closed) startPolling();
+        return;
+      }
+
       const token = await getActiveAuthToken();
       if (closed) return;
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -139,6 +161,9 @@ export default function App() {
             ws.send(JSON.stringify({ type: 'ping' }));
           }
         }, 25000);
+      };
+      ws.onerror = () => {
+        startPolling();
       };
       ws.onmessage = (evt) => {
         try {
@@ -163,11 +188,12 @@ export default function App() {
       };
     }
 
-    connectWs();
+    connectRealtime();
 
     return () => {
       closed = true;
       if (pingTimer) clearInterval(pingTimer);
+      if (pollTimer) clearInterval(pollTimer);
       ws?.close();
     };
   }, [me?.user.id]);

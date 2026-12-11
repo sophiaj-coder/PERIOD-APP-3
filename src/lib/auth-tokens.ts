@@ -4,7 +4,21 @@ import type { Request, Response } from 'express';
 const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
 
 function getSessionSecret(): string {
-  return process.env['SESSION_SECRET'] || EPHEMERAL_SECRET;
+  if (process.env['SESSION_SECRET']) {
+    return process.env['SESSION_SECRET'];
+  }
+  const dbSecret =
+    process.env['DATABASE_URL'] ||
+    process.env['POSTGRES_URL'] ||
+    process.env['POSTGRES_PRISMA_URL'] ||
+    process.env['SQL_PASSWORD'];
+  if (dbSecret) {
+    return crypto
+      .createHash('sha256')
+      .update(`purriod-session-v1:${dbSecret}`)
+      .digest('hex');
+  }
+  return EPHEMERAL_SECRET;
 }
 
 export const SESSION_COOKIE_NAME = 'purriod_session';

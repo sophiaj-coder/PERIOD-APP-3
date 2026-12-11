@@ -17,8 +17,7 @@ import {
   sendBrowserNotification,
   setInMemoryToken,
 } from './lib/api.ts';
-import { auth, logOutFirebase } from './lib/firebase.ts';
-import { AuthScreen, OnboardingFlow } from './components/AuthOnboarding.tsx';
+import { SpaceEntryScreen } from './components/AuthOnboarding.tsx';
 import { CalendarView, InsightsView } from './components/CalendarInsightsView.tsx';
 import { CatLogoMark } from './components/CatAssets.tsx';
 import { DailyCheckinView } from './components/DailyCheckinView.tsx';
@@ -35,8 +34,13 @@ import {
 
 type GirlTab = 'home' | 'calendar' | 'checkin' | 'insights' | 'profile';
 
+interface SpaceStatus {
+  initialized: boolean;
+  hasGirlPin: boolean;
+}
+
 interface MeResponse {
-  user: { id: number; uid: string; email: string; authProvider: string };
+  user: { id: number; uid: string; role: UserRole; hasPin: boolean };
   profile: {
     id: number;
     userId: number;
@@ -67,6 +71,10 @@ interface NotificationItem {
 
 export default function App() {
   const [booting, setBooting] = useState(true);
+  const [spaceStatus, setSpaceStatus] = useState<SpaceStatus>({
+    initialized: false,
+    hasGirlPin: false,
+  });
   const [me, setMe] = useState<MeResponse | null>(null);
   const [cycleData, setCycleData] = useState<CycleResponse | null>(null);
   const [checkins, setCheckins] = useState<CheckinItem[]>([]);
@@ -84,7 +92,7 @@ export default function App() {
       const meRes = await apiFetch<MeResponse>('/api/me');
       setMe(meRes);
 
-      if (meRes.profile.onboardingCompleted && meRes.profile.role === 'girl') {
+      if (meRes.user.role === 'girl') {
         const [cRes, ciRes] = await Promise.all([
           apiFetch<CycleResponse>('/api/cycle'),
           apiFetch<{ checkins: CheckinItem[] }>('/api/checkins'),
@@ -96,22 +104,19 @@ export default function App() {
       setMe(null);
       setCycleData(null);
       setCheckins([]);
+      try {
+        const status = await apiFetch<SpaceStatus>('/api/space/status');
+        setSpaceStatus(status);
+      } catch {
+        setSpaceStatus({ initialized: false, hasGirlPin: false });
+      }
     } finally {
       setBooting(false);
     }
   }, []);
 
   useEffect(() => {
-    let mounted = true;
-    const unsub = auth.onAuthStateChanged(async () => {
-      if (mounted) {
-        await loadSessionAndData();
-      }
-    });
-    return () => {
-      mounted = false;
-      unsub();
-    };
+    loadSessionAndData();
   }, [loadSessionAndData]);
 
   useEffect(() => {
@@ -140,20 +145,15 @@ export default function App() {
           const msg = JSON.parse(String(evt.data)) as { type?: string };
           if (msg.type && msg.type.startsWith('partner:')) {
             setWsSignal((s) => s + 1);
-            if (msg.type === 'partner:request_received') {
-              sendBrowserNotification(
-                'PURRiod Partner Request',
-                'Someone entered your invitation code and is waiting for your approval.',
-              );
-            } else if (msg.type === 'partner:checkin_updated') {
+            if (msg.type === 'partner:checkin_updated') {
               sendBrowserNotification(
                 'PURRiod Daily Update',
                 'Your partner updated her shared check-in.',
               );
             } else if (msg.type === 'partner:status_changed') {
               sendBrowserNotification(
-                'PURRiod Connection Update',
-                'Your partner connection status has changed.',
+                'PURRiod Partner Update',
+                'Your partner connection status has updated.',
               );
             }
           }
@@ -173,10 +173,10 @@ export default function App() {
   }, [me?.user.id]);
 
   useEffect(() => {
-    if (wsSignal > 0 && me?.profile.role === 'girl') {
+    if (wsSignal > 0 && me?.user.role === 'girl') {
       loadSessionAndData();
     }
-  }, [wsSignal, me?.profile.role, loadSessionAndData]);
+  }, [wsSignal, me?.user.role, loadSessionAndData]);
 
   async function openNotifications() {
     const next = !showNotifs;
@@ -196,10 +196,14 @@ export default function App() {
   async function handleLogout() {
     setInMemoryToken(null);
     await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
-    await logOutFirebase().catch(() => undefined);
     setMe(null);
     setCycleData(null);
     setCheckins([]);
+    const status = await apiFetch<SpaceStatus>('/api/space/status').catch(() => ({
+      initialized: false,
+      hasGirlPin: false,
+    }));
+    setSpaceStatus(status);
   }
 
   if (booting) {
@@ -214,20 +218,10 @@ export default function App() {
   }
 
   if (!me) {
-    return <AuthScreen onAuthenticated={loadSessionAndData} />;
+    return <SpaceEntryScreen spaceStatus={spaceStatus} onEntered={loadSessionAndData} />;
   }
 
-  if (!me.profile.onboardingCompleted || !me.profile.role) {
-    return (
-      <OnboardingFlow
-        initialName={me.profile.displayName}
-        initialRole={me.profile.role}
-        onComplete={loadSessionAndData}
-      />
-    );
-  }
-
-  const isPartner = me.profile.role === 'partner';
+  const isPartner = me.user.role === 'partner';
   const todayISO = getTodayISO(me.profile.timezone);
   const todayCheckin = checkins.find((c) => c.entryDate === todayISO) ?? null;
 
@@ -324,7 +318,7 @@ export default function App() {
               isPartner ? 'text-[#8699AE]' : 'text-[#9D8A94]'
             }`}
           >
-            {isPartner ? 'Partner Account' : 'Girl Account'} · {me.user.email}
+            {isPartner ? 'Partner Space' : 'Personal Diary'}
           </p>
         </div>
       </aside>
@@ -417,9 +411,7 @@ export default function App() {
           {isPartner ? (
             <PartnerExperience
               activeTab={partnerTab}
-              userEmail={me.user.email}
               displayName={me.profile.displayName}
-              authProvider={me.user.authProvider}
               wsSignal={wsSignal}
               onNavigate={setPartnerTab}
               onProfileUpdated={loadSessionAndData}
@@ -471,10 +463,9 @@ export default function App() {
 
               {girlTab === 'profile' && (
                 <GirlProfileAndPartnerMode
-                  userEmail={me.user.email}
                   displayName={me.profile.displayName}
                   timezone={me.profile.timezone}
-                  authProvider={me.user.authProvider}
+                  hasPin={me.user.hasPin}
                   wsSignal={wsSignal}
                   onProfileUpdated={loadSessionAndData}
                   onLogout={handleLogout}

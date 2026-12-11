@@ -1,5 +1,3 @@
-import { auth } from './firebase.ts';
-
 let inMemorySessionToken: string | null = null;
 
 export function setInMemoryToken(token: string | null) {
@@ -11,14 +9,7 @@ export function getInMemoryToken(): string | null {
 }
 
 export async function getActiveAuthToken(): Promise<string | null> {
-  if (inMemorySessionToken) {
-    return inMemorySessionToken;
-  }
-  await auth.authStateReady();
-  if (auth.currentUser) {
-    return auth.currentUser.getIdToken();
-  }
-  return null;
+  return inMemorySessionToken;
 }
 
 export async function apiFetch<T = unknown>(
@@ -64,7 +55,9 @@ export async function apiFetch<T = unknown>(
   return data as T;
 }
 
-export async function requestBrowserNotifications(): Promise<NotificationPermission | 'unsupported'> {
+export async function requestBrowserNotifications(): Promise<
+  NotificationPermission | 'unsupported'
+> {
   if (typeof window === 'undefined' || !('Notification' in window)) {
     return 'unsupported';
   }

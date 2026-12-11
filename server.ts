@@ -1,5 +1,4 @@
 import 'dotenv/config';
-import crypto from 'node:crypto';
 import http from 'node:http';
 import path from 'node:path';
 import express from 'express';
@@ -14,7 +13,6 @@ import {
   partnerInvitations,
   partnerLoveNotes,
   partnerRelationships,
-  passwordResetTokens,
   periodRecords,
   profiles,
   reminderPreferences,
@@ -25,7 +23,6 @@ import {
   clearSessionCookie,
   generateInviteCode,
   hashPassword,
-  hashToken,
   setSessionCookie,
   signSessionToken,
   verifyPassword,
@@ -35,14 +32,20 @@ import {
   createInAppNotification,
   ensureReminderDefaults,
   ensureUserDefaults,
-  generatePasswordResetToken,
   getApprovedPartnerIdForGirl,
   getAuthorizedPartnerDashboard,
   getAuthorizedPartnerUpdates,
   recomputeAndStorePredictions,
 } from './src/lib/purriod-service.ts';
 import { attachWebSocketHub, notifyUsers } from './src/lib/ws-hub.ts';
-import { requireAuth, type AuthRequest } from './src/middleware/auth.ts';
+import {
+  COUPLE_GIRL_UID,
+  COUPLE_PARTNER_UID,
+  requireAuth,
+  requireGirl,
+  requirePartner,
+  type AuthRequest,
+} from './src/middleware/auth.ts';
 import { getTodayISO, type UserRole } from './src/shared/cycleEngine.ts';
 
 const PORT = 3000;
@@ -57,139 +60,440 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  // ---------------------------------------------------------------------------
-  // AUTHENTICATION ROUTES
-  // ---------------------------------------------------------------------------
-  app.post('/api/auth/signup', async (req, res) => {
-    try {
-      const { email, password, displayName, role } = req.body as {
-        email?: string;
-        password?: string;
-        displayName?: string;
-        role?: string;
+  // In-memory rate limiter for entry attempts (protects name/PIN/code verification)
+  const attemptBuckets = new Map<string, { count: number; resetAt: number }>();
+  function checkEntryRateLimit(req: express.Request, bucketName: string): boolean {
+    const ip =
+      (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() ||
+      req.ip ||
+      'unknown';
+    const key = `${bucketName}:${ip}`;
+    const now = Date.now();
+    const existing = attemptBuckets.get(key);
+    if (!existing || existing.resetAt < now) {
+      attemptBuckets.set(key, { count: 1, resetAt: now + 10 * 60 * 1000 });
+      return true;
+    }
+    if (existing.count >= 20) {
+      return false;
+    }
+    existing.count += 1;
+    return true;
+  }
+
+  async function getCoupleGirlRecord() {
+    const [girl] = await db
+      .select({
+        id: users.id,
+        uid: users.uid,
+        passwordHash: users.passwordHash,
+        displayName: profiles.displayName,
+        timezone: profiles.timezone,
+      })
+      .from(users)
+      .leftJoin(profiles, eq(profiles.userId, users.id))
+      .where(eq(users.uid, COUPLE_GIRL_UID))
+      .limit(1);
+    return girl ?? null;
+  }
+
+  async function ensureActiveInviteForGirl(girlUserId: number) {
+    const existing = await db
+      .select()
+      .from(partnerInvitations)
+      .where(
+        and(
+          eq(partnerInvitations.girlUserId, girlUserId),
+          eq(partnerInvitations.status, 'active'),
+        ),
+      )
+      .orderBy(desc(partnerInvitations.createdAt))
+      .limit(1);
+
+    if (existing[0] && existing[0].expiresAt > new Date()) {
+      return existing[0];
+    }
+
+    const code = generateInviteCode();
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+    const [created] = await db
+      .insert(partnerInvitations)
+      .values({
+        girlUserId,
+        code,
+        status: 'active',
+        expiresAt,
+      })
+      .returning();
+    return created;
+  }
+
+  async function connectPartnerWithCode(
+    girlUserId: number,
+    cleanCode: string,
+    optionalPartnerName?: string,
+  ): Promise<{ error?: string; status?: number; partnerUser?: typeof users.$inferSelect }> {
+    const [invite] = await db
+      .select()
+      .from(partnerInvitations)
+      .where(
+        and(
+          eq(partnerInvitations.girlUserId, girlUserId),
+          eq(partnerInvitations.code, cleanCode),
+        ),
+      )
+      .limit(1);
+
+    if (!invite) {
+      return { error: 'Partner code not found. Ask her to check her Partner Mode code.', status: 404 };
+    }
+    if (invite.status !== 'active') {
+      return {
+        error: 'This partner code has already been used or replaced. Ask her to generate a fresh code.',
+        status: 400,
       };
+    }
+    if (invite.expiresAt < new Date()) {
+      await db
+        .update(partnerInvitations)
+        .set({ status: 'expired' })
+        .where(eq(partnerInvitations.id, invite.id));
+      return { error: 'This partner code has expired. Ask her to generate a fresh one.', status: 400 };
+    }
 
-      const cleanEmail = (email ?? '').trim().toLowerCase();
-      if (!cleanEmail || !cleanEmail.includes('@')) {
-        res.status(400).json({ error: 'Please enter a valid email address.' });
+    // Atomically consume the single-use code
+    const [consumed] = await db
+      .update(partnerInvitations)
+      .set({ status: 'used', usedAt: new Date() })
+      .where(
+        and(
+          eq(partnerInvitations.id, invite.id),
+          eq(partnerInvitations.status, 'active'),
+        ),
+      )
+      .returning();
+
+    if (!consumed) {
+      return { error: 'This partner code was just used. Ask her for a new one.', status: 409 };
+    }
+
+    // Ensure the single Partner slot exists (strictly 2 people total)
+    let [partnerUser] = await db
+      .select()
+      .from(users)
+      .where(eq(users.uid, COUPLE_PARTNER_UID))
+      .limit(1);
+
+    if (!partnerUser) {
+      const [inserted] = await db
+        .insert(users)
+        .values({
+          uid: COUPLE_PARTNER_UID,
+          email: 'partner@purriod.couple',
+          authProvider: 'couple_code',
+        })
+        .onConflictDoNothing()
+        .returning();
+
+      if (inserted) {
+        partnerUser = inserted;
+      } else {
+        const [refetched] = await db
+          .select()
+          .from(users)
+          .where(eq(users.uid, COUPLE_PARTNER_UID))
+          .limit(1);
+        partnerUser = refetched;
+      }
+    }
+
+    const cleanName = (optionalPartnerName ?? '').trim().slice(0, 60);
+    const partnerProfile = await ensureUserDefaults(
+      partnerUser.id,
+      cleanName || 'Partner',
+      'partner',
+    );
+
+    const profileUpdates: Partial<typeof profiles.$inferInsert> = {
+      role: 'partner',
+      onboardingCompleted: true,
+      updatedAt: new Date(),
+    };
+    if (cleanName) {
+      profileUpdates.displayName = cleanName;
+    }
+    await db
+      .update(profiles)
+      .set(profileUpdates)
+      .where(eq(profiles.userId, partnerUser.id));
+
+    await ensureReminderDefaults(partnerUser.id, 'partner');
+
+    // Update invite audit reference
+    await db
+      .update(partnerInvitations)
+      .set({ partnerUserId: partnerUser.id })
+      .where(eq(partnerInvitations.id, invite.id));
+
+    // Reuse or approve relationship between the couple
+    const existingRels = await db
+      .select()
+      .from(partnerRelationships)
+      .where(
+        and(
+          eq(partnerRelationships.girlUserId, girlUserId),
+          eq(partnerRelationships.partnerUserId, partnerUser.id),
+        ),
+      )
+      .orderBy(desc(partnerRelationships.updatedAt))
+      .limit(1);
+
+    let relationshipId: number;
+    if (existingRels[0]) {
+      const [updatedRel] = await db
+        .update(partnerRelationships)
+        .set({
+          status: 'approved',
+          approvedAt: new Date(),
+          disconnectedAt: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(partnerRelationships.id, existingRels[0].id))
+        .returning();
+      relationshipId = updatedRel.id;
+    } else {
+      const [createdRel] = await db
+        .insert(partnerRelationships)
+        .values({
+          girlUserId,
+          partnerUserId: partnerUser.id,
+          status: 'approved',
+          approvedAt: new Date(),
+        })
+        .returning();
+      relationshipId = createdRel.id;
+    }
+
+    await db
+      .insert(sharingPermissions)
+      .values({
+        relationshipId,
+        girlUserId,
+      })
+      .onConflictDoNothing();
+
+    const finalPartnerName = cleanName || partnerProfile.displayName || 'Your partner';
+    await createInAppNotification(
+      girlUserId,
+      'partner_connected',
+      'Partner Connected',
+      `${finalPartnerName} entered your partner code and joined your shared care space.`,
+    );
+
+    notifyUsers([girlUserId, partnerUser.id], 'partner:status_changed', {
+      status: 'approved',
+    });
+
+    return { partnerUser };
+  }
+
+  // ---------------------------------------------------------------------------
+  // 2-PERSON COUPLE SPACE ACCESS (NO EMAIL / NO SIGNUP)
+  // ---------------------------------------------------------------------------
+  app.get('/api/space/status', async (_req, res) => {
+    try {
+      const girl = await getCoupleGirlRecord();
+      res.json({
+        initialized: Boolean(girl),
+        hasGirlPin: Boolean(girl?.passwordHash),
+      });
+    } catch (error) {
+      console.error('GET /api/space/status failed:', error);
+      res.status(500).json({ error: 'Could not check PURRiod space status.' });
+    }
+  });
+
+  app.post('/api/space/setup-girl', async (req, res) => {
+    try {
+      const { displayName, lastPeriodStartDate, averageCycleLength, averagePeriodDuration, timezone } =
+        req.body as {
+          displayName?: string;
+          lastPeriodStartDate?: string | null;
+          averageCycleLength?: number;
+          averagePeriodDuration?: number;
+          timezone?: string;
+        };
+
+      const cleanName = (displayName ?? '').trim().slice(0, 60);
+      if (!cleanName) {
+        res.status(400).json({ error: 'Please enter your name.' });
         return;
       }
-      if (!password || password.length < 8) {
-        res.status(400).json({ error: 'Password must be at least 8 characters.' });
+
+      const existing = await getCoupleGirlRecord();
+      if (existing) {
+        res.status(409).json({
+          error: 'This PURRiod space is already set up. Enter your name or partner code to open it.',
+        });
         return;
       }
-
-      const existing = await db
-        .select({ id: users.id })
-        .from(users)
-        .where(eq(users.email, cleanEmail))
-        .limit(1);
-
-      if (existing[0]) {
-        res.status(409).json({ error: 'An account with this email already exists.' });
-        return;
-      }
-
-      const uid = `local:${crypto.randomUUID()}`;
-      const passwordHash = hashPassword(password);
-      const validRole: UserRole | null =
-        role === 'girl' || role === 'partner' ? role : null;
 
       const [created] = await db
         .insert(users)
         .values({
-          uid,
-          email: cleanEmail,
-          passwordHash,
-          authProvider: 'password',
+          uid: COUPLE_GIRL_UID,
+          email: 'girl@purriod.couple',
+          authProvider: 'couple_name',
         })
         .returning();
 
-      const profile = await ensureUserDefaults(
-        created.id,
-        (displayName ?? '').trim() || cleanEmail.split('@')[0],
-        validRole,
-      );
+      await ensureUserDefaults(created.id, cleanName, 'girl');
+      const cleanTz = typeof timezone === 'string' && timezone.trim() ? timezone.trim().slice(0, 60) : 'UTC';
 
-      if (validRole) {
-        await ensureReminderDefaults(created.id, validRole);
+      const [profile] = await db
+        .update(profiles)
+        .set({
+          displayName: cleanName,
+          role: 'girl',
+          onboardingCompleted: true,
+          timezone: cleanTz,
+          updatedAt: new Date(),
+        })
+        .where(eq(profiles.userId, created.id))
+        .returning();
+
+      await ensureReminderDefaults(created.id, 'girl');
+
+      const cleanStart =
+        lastPeriodStartDate && /^\d{4}-\d{2}-\d{2}$/.test(lastPeriodStartDate)
+          ? lastPeriodStartDate
+          : null;
+      const cleanCycleLen = Math.max(18, Math.min(55, Number(averageCycleLength) || 28));
+      const cleanPeriodDur = Math.max(1, Math.min(14, Number(averagePeriodDuration) || 5));
+
+      await db
+        .update(cycleSettings)
+        .set({
+          lastPeriodStartDate: cleanStart,
+          averageCycleLength: cleanCycleLen,
+          averagePeriodDuration: cleanPeriodDur,
+          updatedAt: new Date(),
+        })
+        .where(eq(cycleSettings.userId, created.id));
+
+      if (cleanStart) {
+        await db.insert(periodRecords).values({
+          userId: created.id,
+          startDate: cleanStart,
+        });
       }
+
+      await recomputeAndStorePredictions(created.id, cleanTz);
+      const invite = await ensureActiveInviteForGirl(created.id);
 
       const token = signSessionToken({
         userId: created.id,
         uid: created.uid,
-        email: created.email,
+        email: '',
       });
       setSessionCookie(req, res, token);
 
       res.status(201).json({
         sessionToken: token,
-        user: { id: created.id, uid: created.uid, email: created.email, authProvider: 'password' },
         profile,
+        inviteCode: invite.code,
       });
     } catch (error) {
-      console.error('Signup failed:', error);
-      res.status(500).json({ error: 'Could not create account. Please try again.' });
+      console.error('POST /api/space/setup-girl failed:', error);
+      res.status(500).json({ error: 'Could not set up PURRiod. Please try again.' });
     }
   });
 
-  app.post('/api/auth/login', async (req, res) => {
+  app.post('/api/space/enter-girl', async (req, res) => {
     try {
-      const { email, password } = req.body as { email?: string; password?: string };
-      const cleanEmail = (email ?? '').trim().toLowerCase();
-
-      if (!cleanEmail || !password) {
-        res.status(400).json({ error: 'Email and password are required.' });
+      if (!checkEntryRateLimit(req, 'enter_girl')) {
+        res.status(429).json({ error: 'Too many attempts. Please wait a few minutes and try again.' });
         return;
       }
 
-      const [user] = await db
-        .select()
-        .from(users)
-        .where(eq(users.email, cleanEmail))
-        .limit(1);
-
-      if (!user || !user.passwordHash || !verifyPassword(password, user.passwordHash)) {
-        res.status(401).json({ error: 'Invalid email or password.' });
+      const { name, pin } = req.body as { name?: string; pin?: string };
+      const cleanName = (name ?? '').trim();
+      if (!cleanName) {
+        res.status(400).json({ error: 'Please enter your name.' });
         return;
       }
 
-      const profile = await ensureUserDefaults(user.id, cleanEmail.split('@')[0]);
+      const girl = await getCoupleGirlRecord();
+      if (!girl) {
+        res.status(404).json({ error: 'PURRiod has not been set up yet.' });
+        return;
+      }
+
+      if ((girl.displayName ?? '').trim().toLowerCase() !== cleanName.toLowerCase()) {
+        res.status(401).json({
+          error: 'Name did not match. If you are her partner, switch to Partner Access and enter her code.',
+        });
+        return;
+      }
+
+      if (girl.passwordHash) {
+        if (!pin || !verifyPassword(pin.trim(), girl.passwordHash)) {
+          res.status(401).json({ error: 'Please enter the correct diary PIN.' });
+          return;
+        }
+      }
+
       const token = signSessionToken({
-        userId: user.id,
-        uid: user.uid,
-        email: user.email,
+        userId: girl.id,
+        uid: girl.uid,
+        email: '',
       });
       setSessionCookie(req, res, token);
 
-      res.json({
-        sessionToken: token,
-        user: {
-          id: user.id,
-          uid: user.uid,
-          email: user.email,
-          authProvider: user.authProvider,
-        },
-        profile,
-      });
+      res.json({ sessionToken: token, ok: true });
     } catch (error) {
-      console.error('Login failed:', error);
-      res.status(500).json({ error: 'Could not sign in. Please try again.' });
+      console.error('POST /api/space/enter-girl failed:', error);
+      res.status(500).json({ error: 'Could not open diary. Please try again.' });
     }
   });
 
-  app.post('/api/auth/firebase', requireAuth, async (req: AuthRequest, res) => {
+  app.post('/api/space/enter-partner', async (req, res) => {
     try {
-      const authUser = req.authUser!;
-      const body = req.body as { displayName?: string };
-      const profile = await ensureUserDefaults(
-        authUser.id,
-        body.displayName || authUser.email.split('@')[0],
-      );
-      res.json({ user: authUser, profile });
+      if (!checkEntryRateLimit(req, 'enter_partner')) {
+        res.status(429).json({ error: 'Too many attempts. Please wait a few minutes and try again.' });
+        return;
+      }
+
+      const { code, displayName } = req.body as { code?: string; displayName?: string };
+      const cleanCode = (code ?? '').trim().toUpperCase();
+      if (!cleanCode) {
+        res.status(400).json({ error: 'Please enter the partner code she shared with you.' });
+        return;
+      }
+
+      const girl = await getCoupleGirlRecord();
+      if (!girl) {
+        res.status(404).json({ error: 'Ask her to open PURRiod and enter her name first.' });
+        return;
+      }
+
+      const result = await connectPartnerWithCode(girl.id, cleanCode, displayName);
+      if (result.error || !result.partnerUser) {
+        res.status(result.status ?? 400).json({ error: result.error ?? 'Could not connect.' });
+        return;
+      }
+
+      const token = signSessionToken({
+        userId: result.partnerUser.id,
+        uid: result.partnerUser.uid,
+        email: '',
+      });
+      setSessionCookie(req, res, token);
+
+      res.json({ sessionToken: token, ok: true });
     } catch (error) {
-      console.error('Firebase sync failed:', error);
-      res.status(500).json({ error: 'Could not synchronize account.' });
+      console.error('POST /api/space/enter-partner failed:', error);
+      res.status(500).json({ error: 'Could not verify partner code. Please try again.' });
     }
   });
 
@@ -198,130 +502,35 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  app.post('/api/auth/forgot-password', async (req, res) => {
-    try {
-      const { email } = req.body as { email?: string };
-      const cleanEmail = (email ?? '').trim().toLowerCase();
-      if (!cleanEmail) {
-        res.status(400).json({ error: 'Email address is required.' });
-        return;
-      }
-
-      const [user] = await db
-        .select()
-        .from(users)
-        .where(eq(users.email, cleanEmail))
-        .limit(1);
-
-      if (!user || user.authProvider === 'google') {
-        res.json({
-          ok: true,
-          message:
-            'If a password-based account exists for that email, a password reset code has been generated.',
-        });
-        return;
-      }
-
-      const { raw, hash } = generatePasswordResetToken();
-      const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
-
-      await db.insert(passwordResetTokens).values({
-        userId: user.id,
-        tokenHash: hash,
-        expiresAt,
-      });
-
-      // No SMTP relay configured by default in sandbox; return reset code clearly for direct reset
-      res.json({
-        ok: true,
-        message: 'A 30-minute password reset code has been created for your account.',
-        resetToken: raw,
-      });
-    } catch (error) {
-      console.error('Forgot password failed:', error);
-      res.status(500).json({ error: 'Could not initiate password reset.' });
-    }
-  });
-
-  app.post('/api/auth/reset-password', async (req, res) => {
-    try {
-      const { token, newPassword } = req.body as { token?: string; newPassword?: string };
-      if (!token || !newPassword || newPassword.length < 8) {
-        res.status(400).json({
-          error: 'Valid reset code and a new password (at least 8 characters) are required.',
-        });
-        return;
-      }
-
-      const tokenHash = hashToken(token.trim());
-      const [record] = await db
-        .select()
-        .from(passwordResetTokens)
-        .where(eq(passwordResetTokens.tokenHash, tokenHash))
-        .limit(1);
-
-      if (!record || record.usedAt || record.expiresAt < new Date()) {
-        res.status(400).json({ error: 'Reset code is invalid or expired.' });
-        return;
-      }
-
-      await db
-        .update(users)
-        .set({ passwordHash: hashPassword(newPassword), updatedAt: new Date() })
-        .where(eq(users.id, record.userId));
-
-      await db
-        .update(passwordResetTokens)
-        .set({ usedAt: new Date() })
-        .where(eq(passwordResetTokens.id, record.id));
-
-      res.json({ ok: true, message: 'Password updated! You can now sign in.' });
-    } catch (error) {
-      console.error('Reset password failed:', error);
-      res.status(500).json({ error: 'Could not reset password.' });
-    }
-  });
-
-  app.post('/api/auth/change-password', requireAuth, async (req: AuthRequest, res) => {
+  app.post('/api/profile/pin', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
-      const { currentPassword, newPassword } = req.body as {
-        currentPassword?: string;
-        newPassword?: string;
-      };
+      const { pin } = req.body as { pin?: string | null };
 
-      if (!newPassword || newPassword.length < 8) {
-        res.status(400).json({ error: 'New password must be at least 8 characters.' });
+      if (pin === null || pin === '') {
+        await db
+          .update(users)
+          .set({ passwordHash: null, updatedAt: new Date() })
+          .where(eq(users.id, userId));
+        res.json({ ok: true, hasPin: false, message: 'Diary PIN removed.' });
         return;
       }
 
-      const [user] = await db
-        .select()
-        .from(users)
-        .where(eq(users.id, userId))
-        .limit(1);
-
-      if (!user) {
-        res.status(404).json({ error: 'Account not found.' });
+      const cleanPin = String(pin).trim();
+      if (cleanPin.length < 4 || cleanPin.length > 12) {
+        res.status(400).json({ error: 'PIN must be between 4 and 12 characters.' });
         return;
-      }
-
-      if (user.passwordHash) {
-        if (!currentPassword || !verifyPassword(currentPassword, user.passwordHash)) {
-          res.status(401).json({ error: 'Current password is incorrect.' });
-          return;
-        }
       }
 
       await db
         .update(users)
-        .set({ passwordHash: hashPassword(newPassword), updatedAt: new Date() })
+        .set({ passwordHash: hashPassword(cleanPin), updatedAt: new Date() })
         .where(eq(users.id, userId));
 
-      res.json({ ok: true, message: 'Password changed successfully.' });
+      res.json({ ok: true, hasPin: true, message: 'Optional diary PIN saved.' });
     } catch (error) {
-      console.error('Change password failed:', error);
-      res.status(500).json({ error: 'Could not update password.' });
+      console.error('POST /api/profile/pin failed:', error);
+      res.status(500).json({ error: 'Could not update diary PIN.' });
     }
   });
 
@@ -333,7 +542,8 @@ async function startServer() {
       const authUser = req.authUser!;
       const profile = await ensureUserDefaults(
         authUser.id,
-        authUser.email.split('@')[0],
+        authUser.displayName,
+        authUser.role,
       );
 
       const [settings] = await db
@@ -353,7 +563,12 @@ async function startServer() {
         );
 
       res.json({
-        user: authUser,
+        user: {
+          id: authUser.id,
+          uid: authUser.uid,
+          role: authUser.role,
+          hasPin: authUser.hasPin,
+        },
         profile,
         cycleSettings: settings ?? null,
         unreadNotifications: unreadRows.length,
@@ -367,11 +582,10 @@ async function startServer() {
   app.put('/api/profile', requireAuth, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
-      const { displayName, role, avatarCat, onboardingCompleted, timezone } = req.body as {
+      const role = req.authUser!.role;
+      const { displayName, avatarCat, timezone } = req.body as {
         displayName?: string;
-        role?: string;
         avatarCat?: string;
-        onboardingCompleted?: boolean;
         timezone?: string;
       };
 
@@ -381,14 +595,8 @@ async function startServer() {
       if (typeof displayName === 'string' && displayName.trim()) {
         updateFields.displayName = displayName.trim().slice(0, 60);
       }
-      if (role === 'girl' || role === 'partner') {
-        updateFields.role = role;
-      }
       if (typeof avatarCat === 'string' && avatarCat.trim()) {
         updateFields.avatarCat = avatarCat.trim().slice(0, 30);
-      }
-      if (typeof onboardingCompleted === 'boolean') {
-        updateFields.onboardingCompleted = onboardingCompleted;
       }
       if (typeof timezone === 'string' && timezone.trim()) {
         updateFields.timezone = timezone.trim().slice(0, 60);
@@ -400,13 +608,13 @@ async function startServer() {
         .where(eq(profiles.userId, userId))
         .returning();
 
-      if (updated?.role === 'girl' || updated?.role === 'partner') {
-        await ensureReminderDefaults(userId, updated.role);
-      }
+      await ensureReminderDefaults(userId, role);
 
-      const partnerId = await getApprovedPartnerIdForGirl(userId);
-      if (partnerId) {
-        notifyUsers([partnerId], 'partner:profile_updated', {});
+      if (role === 'girl') {
+        const partnerId = await getApprovedPartnerIdForGirl(userId);
+        if (partnerId) {
+          notifyUsers([partnerId], 'partner:profile_updated', {});
+        }
       }
 
       res.json({ profile: updated });
@@ -419,7 +627,7 @@ async function startServer() {
   // ---------------------------------------------------------------------------
   // CYCLE TRACKER & PERIOD RECORDS (GIRL)
   // ---------------------------------------------------------------------------
-  app.get('/api/cycle', requireAuth, async (req: AuthRequest, res) => {
+  app.get('/api/cycle', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const [profile] = await db
@@ -439,7 +647,7 @@ async function startServer() {
     }
   });
 
-  app.put('/api/cycle/settings', requireAuth, async (req: AuthRequest, res) => {
+  app.put('/api/cycle/settings', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const {
@@ -537,7 +745,7 @@ async function startServer() {
     }
   });
 
-  app.post('/api/cycle/periods', requireAuth, async (req: AuthRequest, res) => {
+  app.post('/api/cycle/periods', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const { startDate, endDate, flowSummary, notes } = req.body as {
@@ -604,7 +812,7 @@ async function startServer() {
     }
   });
 
-  app.put('/api/cycle/periods/:id', requireAuth, async (req: AuthRequest, res) => {
+  app.put('/api/cycle/periods/:id', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const id = Number(req.params['id']);
@@ -659,7 +867,7 @@ async function startServer() {
     }
   });
 
-  app.delete('/api/cycle/periods/:id', requireAuth, async (req: AuthRequest, res) => {
+  app.delete('/api/cycle/periods/:id', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const id = Number(req.params['id']);
@@ -703,7 +911,7 @@ async function startServer() {
   // ---------------------------------------------------------------------------
   // DAILY CHECK-INS & SYMPTOMS (GIRL)
   // ---------------------------------------------------------------------------
-  app.get('/api/checkins', requireAuth, async (req: AuthRequest, res) => {
+  app.get('/api/checkins', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const from = typeof req.query['from'] === 'string' ? req.query['from'] : undefined;
@@ -748,7 +956,7 @@ async function startServer() {
     }
   });
 
-  app.get('/api/checkins/:date', requireAuth, async (req: AuthRequest, res) => {
+  app.get('/api/checkins/:date', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const entryDate = String(req.params['date'] ?? '');
@@ -785,7 +993,7 @@ async function startServer() {
     }
   });
 
-  app.put('/api/checkins/:date', requireAuth, async (req: AuthRequest, res) => {
+  app.put('/api/checkins/:date', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const entryDate = String(req.params['date'] ?? '');
@@ -920,7 +1128,7 @@ async function startServer() {
     }
   });
 
-  app.patch('/api/checkins/:date/visibility', requireAuth, async (req: AuthRequest, res) => {
+  app.patch('/api/checkins/:date/visibility', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const entryDate = String(req.params['date'] ?? '');
@@ -957,7 +1165,7 @@ async function startServer() {
     }
   });
 
-  app.delete('/api/checkins/:date', requireAuth, async (req: AuthRequest, res) => {
+  app.delete('/api/checkins/:date', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const entryDate = String(req.params['date'] ?? '');
@@ -992,7 +1200,7 @@ async function startServer() {
   // ---------------------------------------------------------------------------
   // INSIGHTS (GIRL)
   // ---------------------------------------------------------------------------
-  app.get('/api/insights', requireAuth, async (req: AuthRequest, res) => {
+  app.get('/api/insights', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const insights = await buildGirlInsights(userId);
@@ -1066,20 +1274,14 @@ async function startServer() {
             .from(profiles)
             .where(eq(profiles.userId, r.partnerUserId))
             .limit(1);
-          const [pu] = await db
-            .select({ email: users.email })
-            .from(users)
-            .where(eq(users.id, r.partnerUserId))
-            .limit(1);
           return {
             ...r,
             partnerName: pp?.displayName ?? 'Partner',
-            partnerEmail: pu?.email ?? '',
           };
         }),
       );
 
-      let partnerInfo: { displayName: string; email: string } | null = null;
+      let partnerInfo: { displayName: string } | null = null;
       let perms: typeof sharingPermissions.$inferSelect | null = null;
       if (activeRel) {
         const [pp] = await db
@@ -1087,14 +1289,8 @@ async function startServer() {
           .from(profiles)
           .where(eq(profiles.userId, activeRel.partnerUserId))
           .limit(1);
-        const [pu] = await db
-          .select({ email: users.email })
-          .from(users)
-          .where(eq(users.id, activeRel.partnerUserId))
-          .limit(1);
         partnerInfo = {
           displayName: pp?.displayName ?? 'Partner',
-          email: pu?.email ?? '',
         };
         const [pRow] = await db
           .select()
@@ -1122,19 +1318,9 @@ async function startServer() {
     }
   });
 
-  app.post('/api/partner/invite', requireAuth, async (req: AuthRequest, res) => {
+  app.post('/api/partner/invite', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
-      const [profile] = await db
-        .select()
-        .from(profiles)
-        .where(eq(profiles.userId, userId))
-        .limit(1);
-
-      if (profile?.role !== 'girl') {
-        res.status(403).json({ error: 'Only Girl accounts can generate partner invite codes.' });
-        return;
-      }
 
       // Revoke previous active codes
       await db
@@ -1148,7 +1334,7 @@ async function startServer() {
         );
 
       const code = generateInviteCode();
-      const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000); // 48 hours
+      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
 
       const [invite] = await db
         .insert(partnerInvitations)
@@ -1163,124 +1349,40 @@ async function startServer() {
       res.status(201).json({ invite });
     } catch (error) {
       console.error('POST /api/partner/invite failed:', error);
-      res.status(500).json({ error: 'Failed to generate invitation code.' });
+      res.status(500).json({ error: 'Failed to generate partner code.' });
     }
   });
 
-  app.post('/api/partner/connect', requireAuth, async (req: AuthRequest, res) => {
+  app.post('/api/partner/connect', requireAuth, requirePartner, async (req: AuthRequest, res) => {
     try {
-      const partnerUserId = req.authUser!.id;
       const { code } = req.body as { code?: string };
       const cleanCode = (code ?? '').trim().toUpperCase();
 
       if (!cleanCode) {
-        res.status(400).json({ error: 'Please enter an invitation code.' });
+        res.status(400).json({ error: 'Please enter the partner code she gave you.' });
         return;
       }
 
-      const [profile] = await db
-        .select()
-        .from(profiles)
-        .where(eq(profiles.userId, partnerUserId))
-        .limit(1);
-
-      if (profile?.role !== 'partner') {
-        res.status(403).json({ error: 'Only Partner accounts can redeem an invitation code.' });
+      const girl = await getCoupleGirlRecord();
+      if (!girl) {
+        res.status(404).json({ error: 'Her diary space is not set up yet.' });
         return;
       }
 
-      const [invite] = await db
-        .select()
-        .from(partnerInvitations)
-        .where(eq(partnerInvitations.code, cleanCode))
-        .limit(1);
-
-      if (!invite) {
-        res.status(404).json({ error: 'Invitation code not found.' });
-        return;
-      }
-      if (invite.girlUserId === partnerUserId) {
-        res.status(400).json({ error: 'You cannot connect with your own invitation code.' });
-        return;
-      }
-      if (invite.status !== 'active') {
-        res.status(400).json({ error: 'This invitation code has already been used or revoked.' });
-        return;
-      }
-      if (invite.expiresAt < new Date()) {
-        await db
-          .update(partnerInvitations)
-          .set({ status: 'expired' })
-          .where(eq(partnerInvitations.id, invite.id));
-        res.status(400).json({ error: 'This invitation code has expired.' });
+      const result = await connectPartnerWithCode(girl.id, cleanCode);
+      if (result.error) {
+        res.status(result.status ?? 400).json({ error: result.error });
         return;
       }
 
-      // Check existing pending or approved relationship
-      const existingApproved = await db
-        .select()
-        .from(partnerRelationships)
-        .where(
-          and(
-            eq(partnerRelationships.partnerUserId, partnerUserId),
-            eq(partnerRelationships.status, 'approved'),
-          ),
-        )
-        .limit(1);
-
-      if (existingApproved[0]) {
-        res.status(409).json({ error: 'You are already connected to a partner.' });
-        return;
-      }
-
-      // Mark invite pending_approval (single use lock)
-      const [lockedInvite] = await db
-        .update(partnerInvitations)
-        .set({
-          status: 'pending_approval',
-          partnerUserId,
-        })
-        .where(
-          and(
-            eq(partnerInvitations.id, invite.id),
-            eq(partnerInvitations.status, 'active'),
-          ),
-        )
-        .returning();
-
-      if (!lockedInvite) {
-        res.status(409).json({ error: 'Invitation code was already claimed.' });
-        return;
-      }
-
-      const [relationship] = await db
-        .insert(partnerRelationships)
-        .values({
-          girlUserId: invite.girlUserId,
-          partnerUserId,
-          status: 'pending',
-        })
-        .returning();
-
-      await createInAppNotification(
-        invite.girlUserId,
-        'partner_request',
-        'New Partner Connection Request',
-        `${profile.displayName} entered your invitation code and is waiting for your approval.`,
-      );
-
-      notifyUsers([invite.girlUserId], 'partner:request_received', {
-        relationshipId: relationship.id,
-      });
-
-      res.status(201).json({ relationship });
+      res.status(200).json({ ok: true });
     } catch (error) {
       console.error('POST /api/partner/connect failed:', error);
-      res.status(500).json({ error: 'Failed to submit connection request.' });
+      res.status(500).json({ error: 'Failed to connect with partner code.' });
     }
   });
 
-  app.post('/api/partner/respond', requireAuth, async (req: AuthRequest, res) => {
+  app.post('/api/partner/respond', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const girlUserId = req.authUser!.id;
       const { relationshipId, action } = req.body as {
@@ -1401,7 +1503,7 @@ async function startServer() {
     }
   });
 
-  app.put('/api/partner/permissions', requireAuth, async (req: AuthRequest, res) => {
+  app.put('/api/partner/permissions', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const girlUserId = req.authUser!.id;
       const [rel] = await db
@@ -1508,7 +1610,7 @@ async function startServer() {
   // ---------------------------------------------------------------------------
   // PARTNER AUTHORIZED VIEWS
   // ---------------------------------------------------------------------------
-  app.get('/api/partner/dashboard', requireAuth, async (req: AuthRequest, res) => {
+  app.get('/api/partner/dashboard', requireAuth, requirePartner, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const data = await getAuthorizedPartnerDashboard(userId);
@@ -1519,7 +1621,7 @@ async function startServer() {
     }
   });
 
-  app.get('/api/partner/updates', requireAuth, async (req: AuthRequest, res) => {
+  app.get('/api/partner/updates', requireAuth, requirePartner, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const data = await getAuthorizedPartnerUpdates(userId);
@@ -1655,7 +1757,7 @@ async function startServer() {
     }
   });
 
-  app.get('/api/love-notes', requireAuth, async (req: AuthRequest, res) => {
+  app.get('/api/love-notes', requireAuth, requirePartner, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const notes = await db
@@ -1670,7 +1772,7 @@ async function startServer() {
     }
   });
 
-  app.post('/api/love-notes', requireAuth, async (req: AuthRequest, res) => {
+  app.post('/api/love-notes', requireAuth, requirePartner, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const { category, content } = req.body as { category?: string; content?: string };
@@ -1695,7 +1797,7 @@ async function startServer() {
     }
   });
 
-  app.delete('/api/love-notes/:id', requireAuth, async (req: AuthRequest, res) => {
+  app.delete('/api/love-notes/:id', requireAuth, requirePartner, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const id = Number(req.params['id']);
@@ -1712,7 +1814,7 @@ async function startServer() {
   // ---------------------------------------------------------------------------
   // DATA EXPORT & DELETION
   // ---------------------------------------------------------------------------
-  app.get('/api/export', requireAuth, async (req: AuthRequest, res) => {
+  app.get('/api/export', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       const [profile] = await db
@@ -1755,7 +1857,7 @@ async function startServer() {
     }
   });
 
-  app.delete('/api/records', requireAuth, async (req: AuthRequest, res) => {
+  app.delete('/api/records', requireAuth, requireGirl, async (req: AuthRequest, res) => {
     try {
       const userId = req.authUser!.id;
       await db.delete(periodRecords).where(eq(periodRecords.userId, userId));
@@ -1783,17 +1885,31 @@ async function startServer() {
 
   app.delete('/api/account', requireAuth, async (req: AuthRequest, res) => {
     try {
-      const userId = req.authUser!.id;
-      const partnerId = await getApprovedPartnerIdForGirl(userId);
-      await db.delete(users).where(eq(users.id, userId));
-      clearSessionCookie(req, res);
-      if (partnerId) {
-        notifyUsers([partnerId], 'partner:status_changed', { status: 'disconnected' });
+      const authUser = req.authUser!;
+      if (authUser.role === 'girl') {
+        const partnerId = await getApprovedPartnerIdForGirl(authUser.id);
+        await db
+          .delete(users)
+          .where(inArray(users.uid, [COUPLE_GIRL_UID, COUPLE_PARTNER_UID]));
+        clearSessionCookie(req, res);
+        if (partnerId) {
+          notifyUsers([partnerId], 'partner:status_changed', { status: 'disconnected' });
+        }
+      } else {
+        await db
+          .update(partnerRelationships)
+          .set({
+            status: 'disconnected',
+            disconnectedAt: new Date(),
+            updatedAt: new Date(),
+          })
+          .where(eq(partnerRelationships.partnerUserId, authUser.id));
+        clearSessionCookie(req, res);
       }
       res.json({ ok: true });
     } catch (error) {
       console.error('DELETE /api/account failed:', error);
-      res.status(500).json({ error: 'Failed to delete account.' });
+      res.status(500).json({ error: 'Failed to reset space.' });
     }
   });
 

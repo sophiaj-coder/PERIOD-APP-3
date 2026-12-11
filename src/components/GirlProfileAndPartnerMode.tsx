@@ -5,6 +5,8 @@ import {
   Copy,
   Download,
   KeyRound,
+  Link2,
+  Lock,
   LogOut,
   PauseCircle,
   Shield,
@@ -27,12 +29,11 @@ interface GirlPartnerStatus {
   } | null;
   activeRelationship: {
     id: number;
-    partner: { displayName: string; email: string } | null;
+    partner: { displayName: string } | null;
   } | null;
   pendingRequests: Array<{
     id: number;
     partnerName: string;
-    partnerEmail: string;
     createdAt: string;
   }>;
   sharingPermissions: {
@@ -86,18 +87,16 @@ const GIRL_REMINDER_LABELS: Record<string, { title: string; desc: string }> = {
 };
 
 export function GirlProfileAndPartnerMode({
-  userEmail,
   displayName,
   timezone,
-  authProvider,
+  hasPin,
   wsSignal,
   onProfileUpdated,
   onLogout,
 }: {
-  userEmail: string;
   displayName: string;
   timezone: string;
-  authProvider: string;
+  hasPin: boolean;
   wsSignal: number;
   onProfileUpdated: () => Promise<void>;
   onLogout: () => Promise<void>;
@@ -112,9 +111,9 @@ export function GirlProfileAndPartnerMode({
 
   const [editName, setEditName] = useState(displayName);
   const [editTz, setEditTz] = useState(timezone);
-  const [curPass, setCurPass] = useState('');
-  const [newPass, setNewPass] = useState('');
+  const [newPin, setNewPin] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -142,9 +141,9 @@ export function GirlProfileAndPartnerMode({
     try {
       await apiFetch('/api/partner/invite', { method: 'POST' });
       await loadPartnerAndReminders();
-      setStatusMsg('New 48-hour single-use invitation code generated.');
+      setStatusMsg('Fresh single-use partner code generated.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not generate invite code.');
+      setError(err instanceof Error ? err.message : 'Could not generate partner code.');
     } finally {
       setBusy(false);
     }
@@ -224,20 +223,37 @@ export function GirlProfileAndPartnerMode({
     }
   }
 
-  async function handleChangePassword(e: FormEvent) {
+  async function handleSavePin(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      await apiFetch('/api/auth/change-password', {
+      await apiFetch('/api/profile/pin', {
         method: 'POST',
-        body: JSON.stringify({ currentPassword: curPass, newPassword: newPass }),
+        body: JSON.stringify({ pin: newPin.trim() }),
       });
-      setCurPass('');
-      setNewPass('');
-      setStatusMsg('Password updated successfully.');
+      setNewPin('');
+      await onProfileUpdated();
+      setStatusMsg('Optional diary PIN saved.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not change password.');
+      setError(err instanceof Error ? err.message : 'Could not save diary PIN.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleRemovePin() {
+    setBusy(true);
+    setError(null);
+    try {
+      await apiFetch('/api/profile/pin', {
+        method: 'POST',
+        body: JSON.stringify({ pin: null }),
+      });
+      await onProfileUpdated();
+      setStatusMsg('Diary PIN removed.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not remove diary PIN.');
     } finally {
       setBusy(false);
     }
@@ -279,13 +295,13 @@ export function GirlProfileAndPartnerMode({
     }
   }
 
-  async function handleDeleteAccount() {
+  async function handleResetSpace() {
     setBusy(true);
     try {
       await apiFetch('/api/account', { method: 'DELETE' });
       await onLogout();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not delete account.');
+      setError(err instanceof Error ? err.message : 'Could not reset PURRiod space.');
       setBusy(false);
     }
   }
@@ -299,7 +315,7 @@ export function GirlProfileAndPartnerMode({
           Profile, Partner Mode &amp; Privacy
         </h1>
         <p className="mt-1 text-sm text-[#CBBAC3]">
-          Manage partner invitations, granular sharing permissions, reminders, and your account.
+          Share your partner code with him, choose exactly what he can see, and manage reminders.
         </p>
       </div>
 
@@ -330,46 +346,67 @@ export function GirlProfileAndPartnerMode({
                 Partner Mode
               </h2>
               <p className="text-sm text-[#CBBAC3]">
-                Invite your partner with a single-use code and control every detail shared.
+                Give him your partner code so he can open his care view on his device.
               </p>
             </div>
           </div>
 
-          {!partnerStatus?.activeRelationship && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={handleGenerateCode}
-              className="min-h-[44px] px-5 rounded-xl bg-[#D96885] hover:bg-[#B84967] text-white text-sm font-semibold flex items-center gap-2 whitespace-nowrap self-start md:self-auto"
-            >
-              <KeyRound className="w-4 h-4" />
-              Generate invite code
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleGenerateCode}
+            className="min-h-[44px] px-5 rounded-xl bg-[#D96885] hover:bg-[#B84967] text-white text-sm font-semibold flex items-center gap-2 whitespace-nowrap self-start md:self-auto"
+          >
+            <KeyRound className="w-4 h-4" />
+            {partnerStatus?.activeInvite ? 'Generate new code' : 'Generate partner code'}
+          </button>
         </div>
 
-        {partnerStatus?.activeInvite && !partnerStatus.activeRelationship && (
+        {partnerStatus?.activeInvite && (
           <div className="p-4 rounded-2xl bg-[#2A1E29] border border-[#4D3247] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <p className="text-xs font-semibold text-[#CBBAC3]">
-                Single-use invitation code (expires in 48 hours)
+                Single-use partner code (valid 7 days)
               </p>
               <p className="mt-1 font-mono text-xl font-bold tracking-wider text-[#F7B8CC]">
                 {partnerStatus.activeInvite.code}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                navigator.clipboard.writeText(partnerStatus.activeInvite!.code);
-                setCopiedCode(true);
-                setTimeout(() => setCopiedCode(false), 2000);
-              }}
-              className="min-h-[42px] px-4 rounded-xl bg-[#201922] border border-[#3B2E3D] text-sm font-semibold text-[#F7EEF2] flex items-center gap-2 self-start sm:self-auto"
-            >
-              {copiedCode ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-              {copiedCode ? 'Copied' : 'Copy code'}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(partnerStatus.activeInvite!.code);
+                  setCopiedCode(true);
+                  setTimeout(() => setCopiedCode(false), 2000);
+                }}
+                className="min-h-[42px] px-4 rounded-xl bg-[#201922] border border-[#3B2E3D] text-sm font-semibold text-[#F7EEF2] flex items-center gap-2"
+              >
+                {copiedCode ? (
+                  <Check className="w-4 h-4 text-emerald-400" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
+                {copiedCode ? 'Copied' : 'Copy code'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const link = `${window.location.origin}/?partner=1`;
+                  navigator.clipboard.writeText(link);
+                  setCopiedLink(true);
+                  setTimeout(() => setCopiedLink(false), 2000);
+                }}
+                className="min-h-[42px] px-4 rounded-xl bg-[#19131B] border border-[#3B2E3D] text-sm font-semibold text-[#CBBAC3] hover:text-[#F7EEF2] flex items-center gap-2"
+              >
+                {copiedLink ? (
+                  <Check className="w-4 h-4 text-emerald-400" />
+                ) : (
+                  <Link2 className="w-4 h-4" />
+                )}
+                {copiedLink ? 'Link copied' : 'Copy partner link'}
+              </button>
+            </div>
           </div>
         )}
 
@@ -384,11 +421,9 @@ export function GirlProfileAndPartnerMode({
                 className="p-4 rounded-2xl bg-[#1A2431] border border-[#2D3D52] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div>
-                  <p className="text-sm font-semibold text-[#EEF4FA]">
-                    {req.partnerName} ({req.partnerEmail})
-                  </p>
+                  <p className="text-sm font-semibold text-[#EEF4FA]">{req.partnerName}</p>
                   <p className="text-xs text-[#B5C4D4]">
-                    Redeemed your invitation code and wants to connect.
+                    Entered your partner code and wants to connect.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -422,10 +457,7 @@ export function GirlProfileAndPartnerMode({
               <div>
                 <p className="text-xs text-[#A894A0]">Connected partner</p>
                 <p className="text-base font-semibold text-[#F7EEF2]">
-                  {partnerStatus.activeRelationship.partner?.displayName} ·{' '}
-                  <span className="font-normal text-[#CBBAC3]">
-                    {partnerStatus.activeRelationship.partner?.email}
-                  </span>
+                  {partnerStatus.activeRelationship.partner?.displayName || 'Partner'}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -628,29 +660,18 @@ export function GirlProfileAndPartnerMode({
         </div>
       </div>
 
-      {/* PROFILE, PASSWORD & DATA CONTROLS */}
+      {/* PROFILE, OPTIONAL PIN & DATA CONTROLS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <form
           onSubmit={handleSaveProfile}
           className="rounded-[24px] border border-[#352936] bg-[#201922] p-6 space-y-4"
         >
           <h2 className="font-display text-xl font-semibold text-[#F7EEF2]">
-            Edit Profile
+            Edit Name &amp; Timezone
           </h2>
           <div>
             <label className="block text-xs font-semibold text-[#CBBAC3] mb-1">
-              Email
-            </label>
-            <input
-              type="text"
-              disabled
-              value={userEmail}
-              className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#322634] bg-[#19131B] text-sm text-[#8D7B85]"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-[#CBBAC3] mb-1">
-              Display name
+              Your name
             </label>
             <input
               type="text"
@@ -681,44 +702,55 @@ export function GirlProfileAndPartnerMode({
         </form>
 
         <div className="space-y-6">
-          {authProvider === 'password' && (
-            <form
-              onSubmit={handleChangePassword}
-              className="rounded-[24px] border border-[#352936] bg-[#201922] p-6 space-y-3"
-            >
-              <h2 className="font-display text-xl font-semibold text-[#F7EEF2]">
-                Change Password
+          <form
+            onSubmit={handleSavePin}
+            className="rounded-[24px] border border-[#352936] bg-[#201922] p-6 space-y-3"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-xl font-semibold text-[#F7EEF2] flex items-center gap-2">
+                <Lock className="w-4 h-4 text-[#F7B8CC]" />
+                Optional Diary PIN
               </h2>
+              {hasPin && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={handleRemovePin}
+                  className="text-xs font-semibold text-rose-300 hover:underline"
+                >
+                  Remove PIN
+                </button>
+              )}
+            </div>
+            <p className="text-xs text-[#A894A0]">
+              {hasPin
+                ? 'A privacy PIN is currently required alongside your name when opening your diary on a new device.'
+                : 'Leave blank to open with just your name, or set a quick 4+ character PIN for extra privacy.'}
+            </p>
+            <div className="flex gap-2">
               <input
                 type="password"
+                minLength={4}
+                maxLength={12}
                 required
-                placeholder="Current password"
-                value={curPass}
-                onChange={(e) => setCurPass(e.target.value)}
-                className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2]"
-              />
-              <input
-                type="password"
-                required
-                minLength={8}
-                placeholder="New password (8+ chars)"
-                value={newPass}
-                onChange={(e) => setNewPass(e.target.value)}
-                className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2]"
+                placeholder={hasPin ? 'Enter new PIN' : 'Set a 4+ char PIN'}
+                value={newPin}
+                onChange={(e) => setNewPin(e.target.value)}
+                className="flex-1 min-h-[42px] px-3.5 rounded-xl border border-[#3B2E3D] bg-[#161117] text-sm text-[#F7EEF2]"
               />
               <button
                 type="submit"
                 disabled={busy}
-                className="min-h-[42px] px-5 rounded-xl border border-[#3B2E3D] bg-[#281F2A] hover:bg-[#342837] text-sm font-semibold text-[#F7EEF2]"
+                className="min-h-[42px] px-4 rounded-xl border border-[#3B2E3D] bg-[#281F2A] hover:bg-[#342837] text-xs font-semibold text-[#F7EEF2] whitespace-nowrap"
               >
-                Update password
+                {hasPin ? 'Update PIN' : 'Set PIN'}
               </button>
-            </form>
-          )}
+            </div>
+          </form>
 
           <div className="rounded-[24px] border border-[#352936] bg-[#201922] p-6 space-y-3">
             <h2 className="font-display text-xl font-semibold text-[#F7EEF2]">
-              Data &amp; Account
+              Data &amp; Space Controls
             </h2>
             <div className="flex flex-wrap gap-3">
               <button
@@ -741,11 +773,11 @@ export function GirlProfileAndPartnerMode({
               <button
                 type="button"
                 disabled={busy}
-                onClick={handleDeleteAccount}
+                onClick={handleResetSpace}
                 className="min-h-[42px] px-4 rounded-xl border border-rose-500/30 bg-rose-950/40 text-xs font-semibold text-rose-200 flex items-center gap-2"
               >
                 <Trash2 className="w-4 h-4" />
-                Delete account
+                Reset couple space
               </button>
               <button
                 type="button"
@@ -753,7 +785,7 @@ export function GirlProfileAndPartnerMode({
                 className="min-h-[42px] px-4 rounded-xl border border-[#3B2E3D] bg-[#19131B] text-xs font-semibold text-[#CBBAC3] flex items-center gap-2"
               >
                 <LogOut className="w-4 h-4" />
-                Log out
+                Lock / switch view
               </button>
             </div>
           </div>

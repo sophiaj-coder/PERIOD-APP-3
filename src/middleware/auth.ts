@@ -1,76 +1,63 @@
 import type { NextFunction, Request, Response } from 'express';
 import { eq } from 'drizzle-orm';
 import { db } from '../db/index.ts';
-import { users } from '../db/schema.ts';
-import { adminAuth } from '../lib/firebase-admin.ts';
+import { profiles, users } from '../db/schema.ts';
 import {
   parseCookie,
   SESSION_COOKIE_NAME,
   verifySessionToken,
 } from '../lib/auth-tokens.ts';
+import type { UserRole } from '../shared/cycleEngine.ts';
+
+export const COUPLE_GIRL_UID = 'couple:girl';
+export const COUPLE_PARTNER_UID = 'couple:partner';
 
 export interface AuthUserContext {
   id: number;
   uid: string;
-  email: string;
-  authProvider: string;
+  role: UserRole;
+  displayName: string;
+  hasPin: boolean;
 }
 
 export interface AuthRequest extends Request {
   authUser?: AuthUserContext;
 }
 
-async function upsertFirebaseUser(uid: string, email: string) {
-  const result = await db
-    .insert(users)
-    .values({
-      uid,
-      email,
-      authProvider: 'google',
-    })
-    .onConflictDoUpdate({
-      target: users.uid,
-      set: {
-        email,
-        updatedAt: new Date(),
-      },
-    })
-    .returning({
-      id: users.id,
-      uid: users.uid,
-      email: users.email,
-      authProvider: users.authProvider,
-    });
-  return result[0];
-}
-
 export async function verifyRawToken(token: string): Promise<AuthUserContext | null> {
-  if (!token) return null;
+  if (!token || !token.startsWith('purr_')) return null;
 
-  if (token.startsWith('purr_')) {
-    const payload = verifySessionToken(token);
-    if (!payload) return null;
-    const rows = await db
-      .select({
-        id: users.id,
-        uid: users.uid,
-        email: users.email,
-        authProvider: users.authProvider,
-      })
-      .from(users)
-      .where(eq(users.id, payload.userId))
-      .limit(1);
-    return rows[0] ?? null;
-  }
+  const payload = verifySessionToken(token);
+  if (!payload) return null;
 
-  try {
-    const decoded = await adminAuth.verifyIdToken(token);
-    const email = decoded.email ?? `${decoded.uid}@firebase.local`;
-    const user = await upsertFirebaseUser(decoded.uid, email);
-    return user;
-  } catch {
+  if (payload.uid !== COUPLE_GIRL_UID && payload.uid !== COUPLE_PARTNER_UID) {
     return null;
   }
+
+  const rows = await db
+    .select({
+      id: users.id,
+      uid: users.uid,
+      passwordHash: users.passwordHash,
+      role: profiles.role,
+      displayName: profiles.displayName,
+    })
+    .from(users)
+    .leftJoin(profiles, eq(profiles.userId, users.id))
+    .where(eq(users.id, payload.userId))
+    .limit(1);
+
+  const row = rows[0];
+  if (!row || row.uid !== payload.uid) return null;
+
+  const expectedRole: UserRole = row.uid === COUPLE_PARTNER_UID ? 'partner' : 'girl';
+  return {
+    id: row.id,
+    uid: row.uid,
+    role: expectedRole,
+    displayName: row.displayName || (expectedRole === 'girl' ? 'Her' : 'Partner'),
+    hasPin: Boolean(row.passwordHash),
+  };
 }
 
 export const requireAuth = async (
@@ -94,7 +81,7 @@ export const requireAuth = async (
     }
 
     if (!token) {
-      res.status(401).json({ error: 'Authentication required. Please sign in.' });
+      res.status(401).json({ error: 'Please enter your name or partner code first.' });
       return;
     }
 
@@ -128,7 +115,7 @@ export const requireAuth = async (
 
     const user = await verifyRawToken(token);
     if (!user) {
-      res.status(401).json({ error: 'Invalid or expired session. Please sign in again.' });
+      res.status(401).json({ error: 'Session expired. Please enter again.' });
       return;
     }
 
@@ -138,4 +125,28 @@ export const requireAuth = async (
     console.error('Authentication middleware error:', error);
     res.status(401).json({ error: 'Authentication failed.' });
   }
+};
+
+export const requireGirl = (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+): void => {
+  if (req.authUser?.role !== 'girl') {
+    res.status(403).json({ error: 'This section is private to her diary.' });
+    return;
+  }
+  next();
+};
+
+export const requirePartner = (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+): void => {
+  if (req.authUser?.role !== 'partner') {
+    res.status(403).json({ error: 'This section is for the partner view.' });
+    return;
+  }
+  next();
 };

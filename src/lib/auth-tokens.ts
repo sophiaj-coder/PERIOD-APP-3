@@ -8,7 +8,7 @@ function getSessionSecret(): string {
 }
 
 export const SESSION_COOKIE_NAME = 'purriod_session';
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');

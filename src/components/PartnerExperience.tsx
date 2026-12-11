@@ -175,18 +175,14 @@ const LOVE_NOTE_CATEGORIES: Array<{
 
 export function PartnerExperience({
   activeTab,
-  userEmail,
   displayName,
-  authProvider,
   wsSignal,
   onNavigate,
   onProfileUpdated,
   onLogout,
 }: {
   activeTab: PartnerTab;
-  userEmail: string;
   displayName: string;
-  authProvider: string;
   wsSignal: number;
   onNavigate: (tab: PartnerTab) => void;
   onProfileUpdated: () => Promise<void>;
@@ -205,8 +201,6 @@ export function PartnerExperience({
   const [noteCategory, setNoteCategory] = useState('sweet');
   const [newNoteText, setNewNoteText] = useState('');
   const [editName, setEditName] = useState(displayName);
-  const [curPass, setCurPass] = useState('');
-  const [newPass, setNewPass] = useState('');
   const [notifPerm, setNotifPerm] = useState<string>(
     typeof window !== 'undefined' && 'Notification' in window
       ? Notification.permission
@@ -254,9 +248,9 @@ export function PartnerExperience({
       });
       setInviteCode('');
       await loadAll();
-      setStatusMsg('Connection request sent! Waiting for her approval.');
+      setStatusMsg('Connected! Showing her authorized cycle & care updates.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not redeem invitation code.');
+      setError(err instanceof Error ? err.message : 'Could not verify partner code.');
     } finally {
       setBusy(false);
     }
@@ -1043,82 +1037,36 @@ export function PartnerExperience({
                   body: JSON.stringify({ displayName: editName }),
                 });
                 await onProfileUpdated();
-                setStatusMsg('Profile updated.');
+                setStatusMsg('Name updated.');
               }}
               className="rounded-[24px] border border-[#293545] bg-[#18202B] p-6 space-y-3"
             >
               <h2 className="font-display text-xl font-semibold text-[#EEF4FA]">
-                Edit Profile
+                Your Name
               </h2>
-              <input
-                type="text"
-                disabled
-                value={userEmail}
-                className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#253140] bg-[#141B25] text-sm text-[#8699AE]"
-              />
               <input
                 type="text"
                 required
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
+                placeholder="Your name"
                 className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#2D3B4D] bg-[#10151D] text-sm text-[#EEF4FA]"
               />
               <button
                 type="submit"
                 className="min-h-[42px] px-5 rounded-xl bg-[#4E7EA6] hover:bg-[#3E6A8F] text-white text-sm font-semibold"
               >
-                Save profile
+                Save name
               </button>
             </form>
 
             <div className="rounded-[24px] border border-[#293545] bg-[#18202B] p-6 space-y-4">
-              {authProvider === 'password' && (
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    try {
-                      await apiFetch('/api/auth/change-password', {
-                        method: 'POST',
-                        body: JSON.stringify({ currentPassword: curPass, newPassword: newPass }),
-                      });
-                      setCurPass('');
-                      setNewPass('');
-                      setStatusMsg('Password updated.');
-                    } catch (err) {
-                      setError(err instanceof Error ? err.message : 'Failed.');
-                    }
-                  }}
-                  className="space-y-2.5 pb-4 border-b border-[#253140]"
-                >
-                  <h2 className="font-display text-lg font-semibold text-[#EEF4FA]">
-                    Change Password
-                  </h2>
-                  <input
-                    type="password"
-                    required
-                    placeholder="Current password"
-                    value={curPass}
-                    onChange={(e) => setCurPass(e.target.value)}
-                    className="w-full min-h-[40px] px-3 rounded-xl border border-[#2D3B4D] bg-[#10151D] text-sm text-[#EEF4FA]"
-                  />
-                  <input
-                    type="password"
-                    required
-                    minLength={8}
-                    placeholder="New password"
-                    value={newPass}
-                    onChange={(e) => setNewPass(e.target.value)}
-                    className="w-full min-h-[40px] px-3 rounded-xl border border-[#2D3B4D] bg-[#10151D] text-sm text-[#EEF4FA]"
-                  />
-                  <button
-                    type="submit"
-                    className="min-h-[40px] px-4 rounded-xl border border-[#2D3B4D] bg-[#1F2A38] text-xs font-semibold text-[#EEF4FA]"
-                  >
-                    Update password
-                  </button>
-                </form>
-              )}
-
+              <h2 className="font-display text-xl font-semibold text-[#EEF4FA]">
+                Partner Access
+              </h2>
+              <p className="text-xs text-[#8699AE]">
+                If you disconnect or switch views, you will need a fresh partner code from her to reconnect.
+              </p>
               <div className="flex flex-wrap gap-3">
                 {dashboard?.connected && (
                   <button
@@ -1131,21 +1079,11 @@ export function PartnerExperience({
                 )}
                 <button
                   type="button"
-                  onClick={async () => {
-                    await apiFetch('/api/account', { method: 'DELETE' });
-                    await onLogout();
-                  }}
-                  className="min-h-[42px] px-4 rounded-xl border border-rose-500/30 bg-[#141B25] text-xs font-semibold text-rose-200"
-                >
-                  Delete account
-                </button>
-                <button
-                  type="button"
                   onClick={onLogout}
                   className="min-h-[42px] px-4 rounded-xl border border-[#2D3B4D] bg-[#141B25] text-xs font-semibold text-[#B5C4D4] flex items-center gap-2"
                 >
                   <LogOut className="w-4 h-4" />
-                  Log out
+                  Leave partner view
                 </button>
               </div>
             </div>

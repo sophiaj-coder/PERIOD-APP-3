@@ -1,0 +1,6 @@
+{
+  "name": "PURRiod",
+  "description": "Understand your cycle. Feel understood. Stay loved. A cat-themed menstrual wellness companion with cycle tracking, symptom check-ins, and privacy-first partner care.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
